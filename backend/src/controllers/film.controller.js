@@ -1,8 +1,10 @@
 import * as filmService from "../services/film.service.js";
-import * as response from "../utils/response.utils.js";
+import sendResponse from "../utils/response.utils.js";
 
 export const createFilm = async (req, res) => {
-    const filmData = req.body;
-    const result = await filmService.createFilm(filmData);
-    return response.sendResponse(res, 200, result.message);
+    const result = await filmService.createFilm(req.body);
+    return sendResponse(res, 201, {
+        message: "Film berhasil ditambahkan",
+        data: result,
+    });
 };
