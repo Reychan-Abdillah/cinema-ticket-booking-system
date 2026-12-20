@@ -31,13 +31,13 @@ CREATE TABLE member_phones (
 -- =========================================
 
 CREATE TABLE films (
-    kode_film VARCHAR(10) NOT NULL,
+    kode_film INT NOT NULL AUTO_INCREMENT,
     judul_film VARCHAR(100) NOT NULL,
-    klasifikasi VARCHAR(5) NOT NULL,
-    durasi_menit INT NOT NULL,
-    sinopsis TEXT,
-    poster_url VARCHAR(255),
-    trailer_url VARCHAR(255),
+    klasifikasi INT NOT NULL,
+    durasi_menit  SMALLINT UNSIGNED NOT NULL,
+    sinopsis TEXT NOT NULL,
+    poster_url VARCHAR(255) NOT NULL,
+    trailer_url VARCHAR(255) NOT NULL,
 
     PRIMARY KEY (kode_film),
 

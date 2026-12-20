@@ -119,12 +119,11 @@ Aplikasi ini bertujuan untuk menyediakan platform pemesanan tiket bioskop secara
 5. E-Receipt memuat nomor transaksi, tanggal pembayaran, metode pembayaran, jumlah tiket, total pembayaran, dan status pembayaran.
 6. User dapat melihat E-Ticket dan E-Receipt melalui halaman riwayat pemesanan.
 7. User hanya dapat mengakses E-Ticket dan E-Receipt milik akun mereka sendiri.
-8. User hanya dapat melihat E-Ticket dan E-Receipt melalui aplikasi tanpa mengunduhnya dalam format PDF.
-9. Setiap E-Ticket memiliki QR Code unik sebagai identitas tiket.
-10. QR Code digunakan untuk memvalidasi keaslian dan status E-Ticket melalui perangkat atau sistem eksternal.
-11. Sistem hanya menerima tiket yang berstatus valid dan belum pernah digunakan.
-12. Setelah tiket berhasil divalidasi, status tiket berubah menjadi telah digunakan.
-13. Tiket yang sudah digunakan tidak dapat digunakan kembali.
+8. Setiap E-Ticket memiliki QR Code unik sebagai identitas tiket.
+9. QR Code digunakan untuk memvalidasi keaslian dan status E-Ticket melalui perangkat atau sistem eksternal.
+10. Sistem hanya menerima tiket yang berstatus valid dan belum pernah digunakan.
+11. Setelah tiket berhasil divalidasi, status tiket berubah menjadi telah digunakan.
+12. Tiket yang sudah digunakan tidak dapat digunakan kembali.
 
 #### 1.2.6 Cinema Data Management
 
@@ -167,7 +166,7 @@ Aplikasi ini bertujuan untuk menyediakan platform pemesanan tiket bioskop secara
 2. Setiap jadwal menggunakan satu film dan satu studio.
 3. Jadwal harus memiliki tanggal dan jam tayang.
 4. Jadwal tidak boleh berbenturan dengan jadwal lain di studio yang sama.
-5. jadwal perlu mempertimbangkan durasi film, bukan hanya jam mulai.
+5. Jadwal perlu mempertimbangkan durasi film, bukan hanya jam mulai.
 6. Admin dapat mengubah jadwal yang sudah memiliki transaksi
 7. Admin tidak dapat melakukan perubahan studio pada jadwal yang sudah memiliki transaksi
 
