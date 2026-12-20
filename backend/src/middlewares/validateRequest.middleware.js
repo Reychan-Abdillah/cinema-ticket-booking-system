@@ -3,7 +3,7 @@ import AppError from "../utils/appError.js";
 // middleware factory
 const validateRequest = (validator) => {
     return (req, res, next) => {
-        const errors = validator(req.body)
+        const errors = validator(req.body ?? {})
 
         if (errors.length > 0) {
             throw new AppError(

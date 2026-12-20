@@ -18,3 +18,17 @@ export const getFilmByCode = async (filmCode) => {
     }
     return result
 }
+
+export const updateFilm = async (filmCode, data) => {
+    const result = await filmRepository.updateFilm(filmCode, data)
+    if (result.affectedRows === 0) {
+        throw new AppError("Film Not Found", 404);
+    }
+}
+
+export const deleteFilm = async (filmCode) => {
+    const result = await filmRepository.remove(filmCode)
+    if (result.affectedRows === 0) {
+        throw new AppError("Film Not Found", 404);
+    }
+}

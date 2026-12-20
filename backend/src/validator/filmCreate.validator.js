@@ -1,4 +1,4 @@
-const validateCreateFilm = (body) => {
+const validateCreateFilm = (body = {}) => {
     const errors = []
 
     if (typeof body.judul_film !== "string" || !body.judul_film?.trim()) {
@@ -30,14 +30,14 @@ const validateCreateFilm = (body) => {
 
     if (typeof body.poster_url !== "string" || !body.poster_url.trim()) {
         errors.push({
-            field: "Poster",
+            field: "Poster_url",
             message: "Poster wajib diisi"
         })
     }
 
     if (typeof body.trailer_url !== "string" || !body.trailer_url?.trim()) {
         errors.push({
-            field: "Trailer",
+            field: "Trailer_url",
             message: "Trailer wajib diisi"
         })
     }

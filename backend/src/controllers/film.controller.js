@@ -21,3 +21,27 @@ export const getFilmByCode = async (req, res) => {
     return sendResponse(res, 200, result)
 }
 
+export const updateFilm = async (req, res) => {
+    const filmCode = req.params.kode_film
+    const data = req.body
+    await filmService.updateFilm(filmCode, data)
+    return sendResponse(res, 200, {
+        message: "Film berhasil diperbarui"
+    })
+}
+
+export const deleteFilm = async (req, res) => {
+    const filmCode = req.params.kode_film
+    await filmService.deleteFilm(filmCode)
+    res.status(204).send();
+}
+
+
+
+
+
+
+
+
+
+

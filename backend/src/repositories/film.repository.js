@@ -3,10 +3,10 @@ import db from "../config/db.js";
 
 // HTTP Method | Endpoint          | Controller    | Service       | Repository
 // ------------|-------------------|---------------|---------------|-----------
-// POST        | /films            | createFilm    | createFilm    | create
-// GET         | /films            | getAllFilms   | getAllFilms   | findAll
-// GET         | /films/:kode_film | getFilmByCode | getFilmByCode | findByCode
-// PUT         | /films/:kode_film | updateFilm    | updateFilm    | update
+// POST        | /films            | createFilm    | createFilm    | create /
+// GET         | /films            | getAllFilms   | getAllFilms   | findAll /
+// GET         | /films/:kode_film | getFilmByCode | getFilmByCode | findByCode /
+// PUT         | /films/:kode_film | updateFilm    | updateFilm    | update /
 // DELETE      | /films/:kode_film | deleteFilm    | deleteFilm    | remove
 
 export const create = async (filmData) => {
@@ -40,4 +40,34 @@ export const findByCode = async (filmCode) => {
     return row
 }
 
+export const updateFilm = async (filmCode, filmData) => {
+    const [result] = await db.execute(
+        `UPDATE films
+        SET
+            judul_film = COALESCE(?, judul_film),
+            klasifikasi = COALESCE(?, klasifikasi),
+            durasi_menit = COALESCE(?, durasi_menit),
+            sinopsis = COALESCE(?, sinopsis),
+            poster_url = COALESCE(?, poster_url),
+            trailer_url = COALESCE(?, trailer_url)
+        WHERE kode_film = ?`,
+        [
+            filmData.judul_film ?? null,
+            filmData.klasifikasi ?? null,
+            filmData.durasi_menit ?? null,
+            filmData.sinopsis ?? null,
+            filmData.poster_url ?? null,
+            filmData.trailer_url ?? null,
+            filmCode
+        ]
+    );
+    return result;
+};
 
+export const remove = async (kode_film) => {
+    const [result] = await db.execute(
+        `DELETE FROM films WHERE kode_film = ?;`,
+        [kode_film]
+    )
+    return result
+}
