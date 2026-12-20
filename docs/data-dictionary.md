@@ -1,5 +1,7 @@
 # Data Dictionary
 
+<!--  -->
+
 ## Database Penjualan Tiket Bioskop
 
 **Nama Database:** `db_penjualan_tiket_bioskop`
@@ -35,15 +37,15 @@ Menyimpan nomor telepon milik setiap member. Satu member dapat memiliki lebih da
 
 Menyimpan informasi film yang tersedia dalam sistem bioskop.
 
-| Nama Kolom   | Tipe Data    | Constraint          | Deskripsi                       |
-| ------------ | ------------ | ------------------- | ------------------------------- |
-| kode_film    | VARCHAR(10)  | PK, NOT NULL        | Identitas unik film.            |
-| judul_film   | VARCHAR(100) | NOT NULL            | Judul film.                     |
-| klasifikasi  | VARCHAR(5)   | NOT NULL            | Klasifikasi usia penonton film. |
-| durasi_menit | INT          | NOT NULL, CHECK > 0 | Durasi film dalam menit.        |
-| sinopsis     | TEXT         | NULL                | Ringkasan cerita film.          |
-| poster_url   | VARCHAR(255) | NULL                | URL gambar poster film.         |
-| trailer_url  | VARCHAR(255) | NULL                | URL trailer film.               |
+| Nama Kolom   | Tipe Data    | Constraint                   | Deskripsi                       |
+| ------------ | ------------ | ---------------------------- | ------------------------------- |
+| kode_film    | INT          | PK, NOT NULL, AUTO_INCREMENT | Identitas unik film.            |
+| judul_film   | VARCHAR(100) | NOT NULL                     | Judul film.                     |
+| klasifikasi  | INT          | NOT NULL                     | Klasifikasi usia penonton film. |
+| durasi_menit | INT          | NOT NULL, CHECK > 0          | Durasi film dalam menit.        |
+| sinopsis     | TEXT         | NOT NULL                     | Ringkasan cerita film.          |
+| poster_url   | VARCHAR(255) | NOT NULL                     | URL gambar poster film.         |
+| trailer_url  | VARCHAR(255) | NOT NULL                     | URL trailer film.               |
 
 ## 4. Tabel `film_genres`
 
