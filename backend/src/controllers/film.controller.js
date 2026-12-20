@@ -8,3 +8,10 @@ export const createFilm = async (req, res) => {
         data: result,
     });
 };
+
+export const getAllFilms = async (req, res) => {
+    const { page, limit } = req.pagination
+    const result = await filmService.getAllFilms(page, limit)
+    return sendResponse(res, 200, result);
+}
+

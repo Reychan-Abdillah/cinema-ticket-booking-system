@@ -1,4 +1,6 @@
 import AppError from "../utils/appError.js";
+
+// middleware factory
 const validateRequest = (validator) => {
     return (req, res, next) => {
         const errors = validator(req.body)
