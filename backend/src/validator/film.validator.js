@@ -7,7 +7,7 @@ const validateCreateFilm = (body) => {
             message: "Judul film wajib diisi",
         });
     }
-    if (!Number.isInteger(body.durasi_menit)) {
+    if (!Number.isInteger(body.durasi_menit) || body.durasi_menit <= 0) {
         errors.push({
             field: "durasi_menit",
             message: "Durasi film wajib diisi",

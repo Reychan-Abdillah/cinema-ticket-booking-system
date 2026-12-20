@@ -15,3 +15,9 @@ export const getAllFilms = async (req, res) => {
     return sendResponse(res, 200, result);
 }
 
+export const getFilmByCode = async (req, res) => {
+    const filmCode = req.params.kode_film
+    const result = await filmService.getFilmByCode(filmCode)
+    return sendResponse(res, 200, result)
+}
+

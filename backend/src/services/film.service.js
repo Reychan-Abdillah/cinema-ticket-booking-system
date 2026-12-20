@@ -2,13 +2,19 @@ import * as filmRepository from "../repositories/film.repository.js";
 import AppError from "../utils/appError.js";
 
 export const createFilm = (filmData) => {
-    if (filmData.durasi_menit <= 0) {
-        throw new AppError("Pasitkan Durasi film benar", 400);
-    }
     return filmRepository.createFilm(filmData);
 };
 
-export const getAllFilms = (page, limit) => {
+export const getAllFilms = async (page, limit) => {
     const offset = (page - 1) * limit;
-    return filmRepository.findAll(offset, limit)
+    const result = await filmRepository.findAll(offset, limit)
+    return result
+}
+
+export const getFilmByCode = async (filmCode) => {
+    const result = await filmRepository.findByCode(filmCode)
+    if (result.length <= 0) {
+        throw new AppError("Film Not Found", 404);
+    }
+    return result
 }
