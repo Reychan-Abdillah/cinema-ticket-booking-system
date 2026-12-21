@@ -1,7 +1,5 @@
 # Data Dictionary
 
-<!--  -->
-
 ## Database Penjualan Tiket Bioskop
 
 **Nama Database:** `db_penjualan_tiket_bioskop`
@@ -31,7 +29,7 @@ Menyimpan nomor telepon milik setiap member. Satu member dapat memiliki lebih da
 **Relasi:**
 
 - `id_member` mereferensikan `members.id_member`.
-- Penghapusan member akan menghapus nomor telepon terkait (ON DELETE CASCADE).
+- Penghapusan member akan menghapus nomor telepon terkait (`ON DELETE CASCADE`).
 
 ## 3. Tabel `films`
 
@@ -53,13 +51,13 @@ Menyimpan genre film. Satu film dapat memiliki beberapa genre.
 
 | Nama Kolom | Tipe Data   | Constraint       | Deskripsi                           |
 | ---------- | ----------- | ---------------- | ----------------------------------- |
-| kode_film  | VARCHAR(10) | PK, FK, NOT NULL | Identitas film yang memiliki genre. |
+| kode_film  | INT         | PK, FK, NOT NULL | Identitas film yang memiliki genre. |
 | genre      | VARCHAR(50) | PK, NOT NULL     | Nama genre film.                    |
 
 **Relasi:**
 
 - `kode_film` mereferensikan `films.kode_film`.
-- Penghapusan film akan menghapus genre terkait (ON DELETE CASCADE).
+- Penghapusan film akan menghapus genre terkait (`ON DELETE CASCADE`).
 
 ## 5. Tabel `studio_types`
 
@@ -83,7 +81,7 @@ Menyimpan informasi studio bioskop.
 **Relasi:**
 
 - `tipe_studio` mereferensikan `studio_types.tipe_studio`.
-- Tipe studio yang masih digunakan tidak dapat dihapus (ON DELETE RESTRICT).
+- Tipe studio yang masih digunakan tidak dapat dihapus (`ON DELETE RESTRICT`).
 
 ## 7. Tabel `seats`
 
@@ -97,7 +95,7 @@ Menyimpan daftar kursi yang tersedia pada setiap studio.
 **Relasi:**
 
 - `kode_studio` mereferensikan `studios.kode_studio`.
-- Penghapusan studio akan menghapus kursi terkait (ON DELETE CASCADE).
+- Penghapusan studio akan menghapus kursi terkait (`ON DELETE CASCADE`).
 
 **Catatan:** Kombinasi `kode_studio` dan `no_kursi` menjadi identitas unik kursi. Nomor kursi yang sama boleh digunakan di studio berbeda.
 
@@ -105,14 +103,13 @@ Menyimpan daftar kursi yang tersedia pada setiap studio.
 
 Menyimpan jadwal penayangan film pada studio tertentu.
 
-| Nama Kolom  | Tipe Data     | Constraint          | Deskripsi                                          |
-| ----------- | ------------- | ------------------- | -------------------------------------------------- |
-| id_jadwal   | VARCHAR(10)   | PK, NOT NULL        | Identitas unik jadwal tayang.                      |
-| tgl_tayang  | DATE          | NOT NULL            | Tanggal penayangan film.                           |
-| jam_tayang  | TIME          | NOT NULL            | Waktu mulai penayangan film.                       |
-| kode_film   | VARCHAR(10)   | FK, NOT NULL        | Film yang ditayangkan.                             |
-| kode_studio | VARCHAR(10)   | FK, NOT NULL        | Studio yang digunakan.                             |
-| harga_tiket | DECIMAL(10,2) | NOT NULL, CHECK > 0 | Harga tiket yang ditetapkan untuk jadwal tersebut. |
+| Nama Kolom  | Tipe Data   | Constraint   | Deskripsi                     |
+| ----------- | ----------- | ------------ | ----------------------------- |
+| id_jadwal   | VARCHAR(10) | PK, NOT NULL | Identitas unik jadwal tayang. |
+| tgl_tayang  | DATE        | NOT NULL     | Tanggal penayangan film.      |
+| jam_tayang  | TIME        | NOT NULL     | Waktu mulai penayangan film.  |
+| kode_film   | INT         | FK, NOT NULL | Film yang ditayangkan.        |
+| kode_studio | VARCHAR(10) | FK, NOT NULL | Studio yang digunakan.        |
 
 **Unique Constraint:**
 
@@ -188,4 +185,6 @@ Menyimpan rincian kursi yang dipesan dalam setiap transaksi.
 
 ---
 
-**Catatan:** Data Dictionary ini mendokumentasikan struktur tabel berdasarkan SQL yang digunakan. Dokumentasi ini tidak mencakup tabel pembayaran, akun Admin, e-ticket, dan fitur lain yang belum dimasukkan ke dalam schema database.
+## Query Laporan (Sesuai Struktur Terbaru)
+
+Query SQL yang Anda berikan sudah **100% valid dan selaras** dengan perubahan di atas (tidak ada perubahan sintaks yang diperlukan karena `harga_tiket` diambil dari `st.harga_tiket` pada `studio_types` dan `kode_film` tetap digunakan dalam `JOIN`):
