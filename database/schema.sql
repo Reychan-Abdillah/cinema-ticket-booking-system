@@ -1,10 +1,5 @@
-
 CREATE DATABASE IF NOT EXISTS db_penjualan_tiket_bioskop;
 USE db_penjualan_tiket_bioskop;
-
--- =========================================
--- 1. MEMBERS
--- =========================================
 
 CREATE TABLE members (
     id_member VARCHAR(10) NOT NULL,
@@ -26,15 +21,11 @@ CREATE TABLE member_phones (
         ON UPDATE CASCADE
 );
 
--- =========================================
--- 2. FILMS
--- =========================================
-
 CREATE TABLE films (
     kode_film INT NOT NULL AUTO_INCREMENT,
     judul_film VARCHAR(100) NOT NULL,
     klasifikasi INT NOT NULL,
-    durasi_menit  SMALLINT UNSIGNED NOT NULL,
+    durasi_menit INT NOT NULL,
     sinopsis TEXT NOT NULL,
     poster_url VARCHAR(255) NOT NULL,
     trailer_url VARCHAR(255) NOT NULL,
@@ -46,7 +37,7 @@ CREATE TABLE films (
 );
 
 CREATE TABLE film_genres (
-    kode_film VARCHAR(10) NOT NULL,
+    kode_film INT NOT NULL,
     genre VARCHAR(50) NOT NULL,
 
     PRIMARY KEY (kode_film, genre),
@@ -58,9 +49,6 @@ CREATE TABLE film_genres (
         ON UPDATE CASCADE
 );
 
--- =========================================
--- 3. STUDIO TYPES
--- =========================================
 
 CREATE TABLE studio_types (
     tipe_studio VARCHAR(10) NOT NULL,
@@ -71,10 +59,6 @@ CREATE TABLE studio_types (
     CONSTRAINT chk_studio_types_harga
         CHECK (harga_tiket > 0)
 );
-
--- =========================================
--- 4. STUDIOS
--- =========================================
 
 CREATE TABLE studios (
     kode_studio VARCHAR(10) NOT NULL,
@@ -90,10 +74,6 @@ CREATE TABLE studios (
         ON DELETE RESTRICT
 );
 
--- =========================================
--- 5. SEATS
--- =========================================
-
 CREATE TABLE seats (
     kode_studio VARCHAR(10) NOT NULL,
     no_kursi VARCHAR(5) NOT NULL,
@@ -107,25 +87,18 @@ CREATE TABLE seats (
         ON DELETE CASCADE
 );
 
--- =========================================
--- 6. SCHEDULES
--- =========================================
 
 CREATE TABLE schedules (
     id_jadwal VARCHAR(10) NOT NULL,
     tgl_tayang DATE NOT NULL,
     jam_tayang TIME NOT NULL,
-    kode_film VARCHAR(10) NOT NULL,
+    kode_film INT NOT NULL,
     kode_studio VARCHAR(10) NOT NULL,
-    harga_tiket DECIMAL(10, 2) NOT NULL,
 
     PRIMARY KEY (id_jadwal),
 
     CONSTRAINT uq_schedules_id_studio
         UNIQUE (id_jadwal, kode_studio),
-
-    CONSTRAINT chk_schedules_harga
-        CHECK (harga_tiket > 0),
 
     CONSTRAINT fk_schedules_films
         FOREIGN KEY (kode_film)
@@ -139,10 +112,6 @@ CREATE TABLE schedules (
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
-
--- =========================================
--- 7. TRANSACTIONS
--- =========================================
 
 CREATE TABLE transactions (
     no_transaksi VARCHAR(10) NOT NULL,
@@ -172,9 +141,6 @@ CREATE TABLE transactions (
         ON DELETE RESTRICT
 );
 
--- =========================================
--- 8. TRANSACTION DETAILS
--- =========================================
 
 CREATE TABLE transaction_details (
     no_transaksi VARCHAR(10) NOT NULL,
