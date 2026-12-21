@@ -1,39 +1,34 @@
 import * as filmService from "../services/film.service.js";
-import sendResponse from "../utils/response.utils.js";
+import jsend from "../utils/jsend.utils.js";
 
 export const createFilm = async (req, res) => {
-    const result = await filmService.createFilm(req.body);
-    return sendResponse(res, 201, {
-        message: "Film berhasil ditambahkan",
-        data: result,
-    });
+    await filmService.createFilm(req.body);
+    return jsend.success(res, {}, 201);
 };
 
 export const getAllFilms = async (req, res) => {
-    const { page, limit } = req.pagination
-    const result = await filmService.getAllFilms(page, limit)
-    return sendResponse(res, 200, result);
+    const { limit, offset } = req.pagination
+    const { films, meta } = await filmService.getAllFilms(limit, offset)
+    return jsend.success(res, { films, meta })
 }
 
 export const getFilmByCode = async (req, res) => {
     const filmCode = req.params.kode_film
-    const result = await filmService.getFilmByCode(filmCode)
-    return sendResponse(res, 200, result)
+    const film = await filmService.getFilmByCode(filmCode)
+    return jsend.success(res, { film })
 }
 
 export const updateFilm = async (req, res) => {
     const filmCode = req.params.kode_film
     const data = req.body
     await filmService.updateFilm(filmCode, data)
-    return sendResponse(res, 200, {
-        message: "Film berhasil diperbarui"
-    })
+    return jsend.success(res);
 }
 
 export const deleteFilm = async (req, res) => {
     const filmCode = req.params.kode_film
     await filmService.deleteFilm(filmCode)
-    res.status(204).send();
+    return jsend.success(res);
 }
 
 

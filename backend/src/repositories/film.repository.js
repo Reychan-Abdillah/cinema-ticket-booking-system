@@ -9,20 +9,27 @@ import db from "../config/db.js";
 // PUT         | /films/:kode_film | updateFilm    | updateFilm    | update /
 // DELETE      | /films/:kode_film | deleteFilm    | deleteFilm    | remove
 
+
+export const countAll = async () => {
+    const [[{ total }]] = await db.query(
+        `SELECT COUNT(*) AS total FROM films`
+    )
+    return total
+}
+
+
 export const create = async (filmData) => {
     const { judul_film, klasifikasi, durasi_menit,
         sinopsis, poster_url, trailer_url } = filmData;
-
-    const [result] = await db.execute(
+    await db.execute(
         `INSERT INTO films (judul_film, klasifikasi,
         durasi_menit, sinopsis, poster_url, trailer_url)
          VALUES ( ?, ?, ?, ?, ?, ?)`,
         [judul_film, klasifikasi, durasi_menit, sinopsis, poster_url, trailer_url],
     );
-    return result;
 };
 
-export const findAll = async (offset, limit) => {
+export const findAll = async (limit, offset) => {
     const [rows] = await db.query(
         `SELECT kode_film, judul_film, klasifikasi, durasi_menit, sinopsis, poster_url, trailer_url
         FROM films ORDER BY kode_film LIMIT ? OFFSET ?`,
@@ -32,12 +39,12 @@ export const findAll = async (offset, limit) => {
 }
 
 export const findByCode = async (filmCode) => {
-    const [row] = await db.execute(
+    const [[row]] = await db.execute(
         `SELECT kode_film, judul_film, klasifikasi, durasi_menit, sinopsis, poster_url, trailer_url
         FROM films WHERE kode_film = ?`,
         [filmCode]
     )
-    return row
+    return row ?? null
 }
 
 export const updateFilm = async (filmCode, filmData) => {
@@ -61,7 +68,7 @@ export const updateFilm = async (filmCode, filmData) => {
             filmCode
         ]
     );
-    return result;
+    return result.affectedRows
 };
 
 export const remove = async (kode_film) => {
@@ -69,5 +76,5 @@ export const remove = async (kode_film) => {
         `DELETE FROM films WHERE kode_film = ?;`,
         [kode_film]
     )
-    return result
+    return result.affectedRows
 }
