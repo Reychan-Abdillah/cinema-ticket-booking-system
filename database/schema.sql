@@ -24,18 +24,32 @@ CREATE TABLE films (
         CHECK (durasi_menit > 0)
 );
 
+CREATE TABLE genres (
+    id_genre TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    genre VARCHAR(50) UNIQUE NOT NULL,
+
+    PRIMARY KEY (id_genre)
+
+);
+
 CREATE TABLE film_genres (
     kode_film INT NOT NULL,
-    genre VARCHAR(50) NOT NULL,
+    id_genre TINYINT UNSIGNED NOT NULL,
 
-    PRIMARY KEY (kode_film, genre),
+    PRIMARY KEY (kode_film, id_genre),
 
-    CONSTRAINT fk_film_genres_film
+    CONSTRAINT fk_film_genre_film
         FOREIGN KEY (kode_film)
         REFERENCES films (kode_film)
-        ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_film_genre_genre
+        FOREIGN KEY (id_genre)
+        REFERENCES genres (id_genre)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+)
 
 
 CREATE TABLE studio_types (
