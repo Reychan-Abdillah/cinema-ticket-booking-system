@@ -1,190 +1,139 @@
-# Data Dictionary
-
-## Database Penjualan Tiket Bioskop
+# Data Dictionary — Sistem Informasi Penjualan Tiket Bioskop
 
 **Nama Database:** `db_penjualan_tiket_bioskop`
 
-Dokumen ini menjelaskan struktur database, atribut setiap tabel, tipe data, constraint, serta fungsi masing-masing atribut.
+**DBMS:** MySQL (InnoDB)
 
 ---
 
 ## 1. Tabel `members`
 
-Menyimpan informasi anggota atau pengguna yang terdaftar dalam sistem.
+Menyimpan data master pelanggan/anggota yang terdaftar untuk melakukan transaksi pembelian tiket.
 
-| Nama Kolom  | Tipe Data   | Constraint   | Deskripsi              |
-| ----------- | ----------- | ------------ | ---------------------- |
-| id_member   | VARCHAR(10) | PK, NOT NULL | Identitas unik member. |
-| nama_member | VARCHAR(50) | NOT NULL     | Nama lengkap member.   |
-
-## 2. Tabel `member_phones`
-
-Menyimpan nomor telepon milik setiap member. Satu member dapat memiliki lebih dari satu nomor telepon.
-
-| Nama Kolom  | Tipe Data   | Constraint       | Deskripsi                                     |
-| ----------- | ----------- | ---------------- | --------------------------------------------- |
-| id_member   | VARCHAR(10) | PK, FK, NOT NULL | Identitas member yang memiliki nomor telepon. |
-| telp_member | VARCHAR(20) | PK, NOT NULL     | Nomor telepon member.                         |
-
-**Relasi:**
-
-- `id_member` mereferensikan `members.id_member`.
-- Penghapusan member akan menghapus nomor telepon terkait (`ON DELETE CASCADE`).
-
-## 3. Tabel `films`
-
-Menyimpan informasi film yang tersedia dalam sistem bioskop.
-
-| Nama Kolom   | Tipe Data    | Constraint                   | Deskripsi                       |
-| ------------ | ------------ | ---------------------------- | ------------------------------- |
-| kode_film    | INT          | PK, NOT NULL, AUTO_INCREMENT | Identitas unik film.            |
-| judul_film   | VARCHAR(100) | NOT NULL                     | Judul film.                     |
-| klasifikasi  | INT          | NOT NULL                     | Klasifikasi usia penonton film. |
-| durasi_menit | INT          | NOT NULL, CHECK > 0          | Durasi film dalam menit.        |
-| sinopsis     | TEXT         | NOT NULL                     | Ringkasan cerita film.          |
-| poster_url   | VARCHAR(255) | NOT NULL                     | URL gambar poster film.         |
-| trailer_url  | VARCHAR(255) | NOT NULL                     | URL trailer film.               |
-
-## 4. Tabel `film_genres`
-
-Menyimpan genre film. Satu film dapat memiliki beberapa genre.
-
-| Nama Kolom | Tipe Data   | Constraint       | Deskripsi                           |
-| ---------- | ----------- | ---------------- | ----------------------------------- |
-| kode_film  | INT         | PK, FK, NOT NULL | Identitas film yang memiliki genre. |
-| genre      | VARCHAR(50) | PK, NOT NULL     | Nama genre film.                    |
-
-**Relasi:**
-
-- `kode_film` mereferensikan `films.kode_film`.
-- Penghapusan film akan menghapus genre terkait (`ON DELETE CASCADE`).
-
-## 5. Tabel `studio_types`
-
-Menyimpan jenis studio beserta harga tiket yang berlaku untuk jenis studio tersebut.
-
-| Nama Kolom  | Tipe Data     | Constraint          | Deskripsi                            |
-| ----------- | ------------- | ------------------- | ------------------------------------ |
-| tipe_studio | VARCHAR(10)   | PK, NOT NULL        | Identitas atau nama tipe studio.     |
-| harga_tiket | DECIMAL(10,2) | NOT NULL, CHECK > 0 | Harga tiket berdasarkan tipe studio. |
-
-## 6. Tabel `studios`
-
-Menyimpan informasi studio bioskop.
-
-| Nama Kolom  | Tipe Data   | Constraint       | Deskripsi                          |
-| ----------- | ----------- | ---------------- | ---------------------------------- |
-| kode_studio | VARCHAR(10) | PK, NOT NULL     | Identitas unik studio.             |
-| nama_studio | VARCHAR(50) | UNIQUE, NOT NULL | Nama studio yang tidak boleh sama. |
-| tipe_studio | VARCHAR(10) | FK, NOT NULL     | Jenis studio yang digunakan.       |
-
-**Relasi:**
-
-- `tipe_studio` mereferensikan `studio_types.tipe_studio`.
-- Tipe studio yang masih digunakan tidak dapat dihapus (`ON DELETE RESTRICT`).
-
-## 7. Tabel `seats`
-
-Menyimpan daftar kursi yang tersedia pada setiap studio.
-
-| Nama Kolom  | Tipe Data   | Constraint       | Deskripsi                           |
-| ----------- | ----------- | ---------------- | ----------------------------------- |
-| kode_studio | VARCHAR(10) | PK, FK, NOT NULL | Identitas studio pemilik kursi.     |
-| no_kursi    | VARCHAR(5)  | PK, NOT NULL     | Nomor atau kode kursi dalam studio. |
-
-**Relasi:**
-
-- `kode_studio` mereferensikan `studios.kode_studio`.
-- Penghapusan studio akan menghapus kursi terkait (`ON DELETE CASCADE`).
-
-**Catatan:** Kombinasi `kode_studio` dan `no_kursi` menjadi identitas unik kursi. Nomor kursi yang sama boleh digunakan di studio berbeda.
-
-## 8. Tabel `schedules`
-
-Menyimpan jadwal penayangan film pada studio tertentu.
-
-| Nama Kolom  | Tipe Data   | Constraint   | Deskripsi                     |
-| ----------- | ----------- | ------------ | ----------------------------- |
-| id_jadwal   | VARCHAR(10) | PK, NOT NULL | Identitas unik jadwal tayang. |
-| tgl_tayang  | DATE        | NOT NULL     | Tanggal penayangan film.      |
-| jam_tayang  | TIME        | NOT NULL     | Waktu mulai penayangan film.  |
-| kode_film   | INT         | FK, NOT NULL | Film yang ditayangkan.        |
-| kode_studio | VARCHAR(10) | FK, NOT NULL | Studio yang digunakan.        |
-
-**Unique Constraint:**
-
-- `(id_jadwal, kode_studio)` memastikan kombinasi tersebut unik dan dapat direferensikan oleh tabel detail transaksi.
-
-**Relasi:**
-
-- `kode_film` mereferensikan `films.kode_film`.
-- `kode_studio` mereferensikan `studios.kode_studio`.
-
-## 9. Tabel `transactions`
-
-Menyimpan informasi transaksi pemesanan tiket oleh member.
-
-| Nama Kolom   | Tipe Data     | Constraint           | Deskripsi                        |
-| ------------ | ------------- | -------------------- | -------------------------------- |
-| no_transaksi | VARCHAR(10)   | PK, NOT NULL         | Nomor unik transaksi.            |
-| tgl_beli     | DATE          | NOT NULL             | Tanggal pembelian tiket.         |
-| id_member    | VARCHAR(10)   | FK, NOT NULL         | Member yang melakukan transaksi. |
-| id_jadwal    | VARCHAR(10)   | FK, NOT NULL         | Jadwal tayang yang dipesan.      |
-| total_bayar  | DECIMAL(10,2) | NOT NULL, CHECK >= 0 | Total pembayaran transaksi.      |
-
-**Unique Constraint:**
-
-- `(no_transaksi, id_jadwal)` digunakan sebagai referensi gabungan oleh tabel `transaction_details`.
-
-**Relasi:**
-
-- `id_member` mereferensikan `members.id_member`.
-- `id_jadwal` mereferensikan `schedules.id_jadwal`.
-
-## 10. Tabel `transaction_details`
-
-Menyimpan rincian kursi yang dipesan dalam setiap transaksi.
-
-| Nama Kolom   | Tipe Data   | Constraint       | Deskripsi                                |
-| ------------ | ----------- | ---------------- | ---------------------------------------- |
-| no_transaksi | VARCHAR(10) | PK, FK, NOT NULL | Nomor transaksi pemesanan.               |
-| id_jadwal    | VARCHAR(10) | FK, NOT NULL     | Jadwal tayang yang terkait dengan kursi. |
-| kode_studio  | VARCHAR(10) | FK, NOT NULL     | Studio tempat kursi berada.              |
-| no_kursi     | VARCHAR(5)  | PK, FK, NOT NULL | Nomor kursi yang dipesan.                |
-
-**Primary Key:**
-
-- `(no_transaksi, no_kursi)` mencegah nomor kursi yang sama dicatat dua kali dalam satu transaksi.
-
-**Unique Constraint:**
-
-- `(id_jadwal, kode_studio, no_kursi)` mencegah kursi yang sama dipesan oleh dua transaksi berbeda pada jadwal yang sama.
-
-**Relasi:**
-
-- `(no_transaksi, id_jadwal)` mereferensikan `transactions(no_transaksi, id_jadwal)`.
-- `(id_jadwal, kode_studio)` mereferensikan `schedules(id_jadwal, kode_studio)`.
-- `(kode_studio, no_kursi)` mereferensikan `seats(kode_studio, no_kursi)`.
+| Nama Kolom    | Tipe Data      | Nullable | Key | Default / Extra  | Constraint / Keterangan            |
+| ------------- | -------------- | -------- | --- | ---------------- | ---------------------------------- |
+| `id_member`   | `INT UNSIGNED` | NO       | PK  | `AUTO_INCREMENT` | Primary key, identitas unik member |
+| `nama_member` | `VARCHAR(50)`  | NO       | -   | -                | Nama lengkap member                |
+| `telp_member` | `VARCHAR(20)`  | NO       | -   | -                | Nomor telepon aktif member         |
 
 ---
 
-## Ringkasan Tabel
+## 2. Tabel `films`
 
-| No. | Nama Tabel          | Fungsi                                   |
-| --- | ------------------- | ---------------------------------------- |
-| 1   | members             | Menyimpan data member.                   |
-| 2   | member_phones       | Menyimpan nomor telepon member.          |
-| 3   | films               | Menyimpan informasi film.                |
-| 4   | film_genres         | Menyimpan genre film.                    |
-| 5   | studio_types        | Menyimpan jenis studio dan harga tiket.  |
-| 6   | studios             | Menyimpan data studio.                   |
-| 7   | seats               | Menyimpan daftar kursi setiap studio.    |
-| 8   | schedules           | Menyimpan jadwal penayangan film.        |
-| 9   | transactions        | Menyimpan data transaksi pemesanan.      |
-| 10  | transaction_details | Menyimpan rincian kursi dalam transaksi. |
+Menyimpan data master film yang tersedia atau pernah tayang di bioskop.
+
+| Nama Kolom     | Tipe Data      | Nullable | Key | Default / Extra  | Constraint / Keterangan                             |
+| -------------- | -------------- | -------- | --- | ---------------- | --------------------------------------------------- |
+| `kode_film`    | `INT`          | NO       | PK  | `AUTO_INCREMENT` | Primary key, identitas unik film                    |
+| `judul_film`   | `VARCHAR(100)` | NO       | -   | -                | Judul film                                          |
+| `klasifikasi`  | `INT`          | NO       | -   | -                | Klasifikasi/batas usia penonton (misal: 13, 17, 21) |
+| `durasi_menit` | `INT`          | NO       | -   | -                | `CHECK (durasi_menit > 0)` (`chk_films_durasi`)     |
+| `sinopsis`     | `TEXT`         | NO       | -   | -                | Ringkasan cerita film                               |
+| `poster_url`   | `VARCHAR(255)` | NO       | -   | -                | Tautan/lokasi file gambar poster film               |
+| `trailer_url`  | `VARCHAR(255)` | NO       | -   | -                | Tautan video trailer film                           |
 
 ---
 
-## Query Laporan (Sesuai Struktur Terbaru)
+## 3. Tabel `film_genres`
 
-Query SQL yang Anda berikan sudah **100% valid dan selaras** dengan perubahan di atas (tidak ada perubahan sintaks yang diperlukan karena `harga_tiket` diambil dari `st.harga_tiket` pada `studio_types` dan `kode_film` tetap digunakan dalam `JOIN`):
+Menyimpan relasi multi-nilai (_one-to-many_) genre untuk setiap film (normalisasi 1NF).
+
+| Nama Kolom  | Tipe Data     | Nullable | Key    | Default / Extra | Constraint / Keterangan                                                  |
+| ----------- | ------------- | -------- | ------ | --------------- | ------------------------------------------------------------------------ |
+| `kode_film` | `INT`         | NO       | PK, FK | -               | Merujuk ke `films(kode_film)` (`ON DELETE CASCADE`, `ON UPDATE CASCADE`) |
+| `genre`     | `VARCHAR(50)` | NO       | PK     | -               | Nama genre film (kombinasi `kode_film, genre` bersifat unik)             |
+
+---
+
+## 4. Tabel `studio_types`
+
+Menyimpan kategori/tipe studio beserta harga dasar tiket untuk masing-masing tipe.
+
+| Nama Kolom       | Tipe Data          | Nullable | Key | Default / Extra  | Constraint / Keterangan                                |
+| ---------------- | ------------------ | -------- | --- | ---------------- | ------------------------------------------------------ |
+| `id_tipe_studio` | `TINYINT UNSIGNED` | NO       | PK  | `AUTO_INCREMENT` | Primary key, identitas unik tipe studio                |
+| `tipe_studio`    | `VARCHAR(30)`      | NO       | UQ  | -                | `UNIQUE`; nama tipe studio (misal: Regular, VIP, IMAX) |
+| `harga_tiket`    | `DECIMAL(10,2)`    | NO       | -   | -                | `CHECK (harga_tiket > 0)` (`chk_studio_types_harga`)   |
+
+---
+
+## 5. Tabel `studios`
+
+Menyimpan data master studio fisik yang ada di dalam bioskop.
+
+| Nama Kolom       | Tipe Data           | Nullable | Key | Default / Extra  | Constraint / Keterangan                                                               |
+| ---------------- | ------------------- | -------- | --- | ---------------- | ------------------------------------------------------------------------------------- |
+| `id_studio`      | `SMALLINT UNSIGNED` | NO       | PK  | `AUTO_INCREMENT` | Primary key, identitas unik studio                                                    |
+| `kode_studio`    | `VARCHAR(10)`       | NO       | UQ  | -                | `UNIQUE`; kode singkat studio                                                         |
+| `nama_studio`    | `VARCHAR(50)`       | NO       | UQ  | -                | `UNIQUE`; nama studio                                                                 |
+| `id_tipe_studio` | `TINYINT UNSIGNED`  | NO       | FK  | -                | Merujuk ke `studio_types(id_tipe_studio)` (`ON DELETE RESTRICT`, `ON UPDATE CASCADE`) |
+
+---
+
+## 6. Tabel `seats`
+
+Menyimpan daftar denah kursi fisik yang dimiliki oleh masing-masing studio.
+
+| Nama Kolom  | Tipe Data           | Nullable | Key    | Default / Extra | Constraint / Keterangan                                                    |
+| ----------- | ------------------- | -------- | ------ | --------------- | -------------------------------------------------------------------------- |
+| `id_studio` | `SMALLINT UNSIGNED` | NO       | PK, FK | -               | Merujuk ke `studios(id_studio)` (`ON DELETE CASCADE`, `ON UPDATE CASCADE`) |
+| `no_kursi`  | `VARCHAR(5)`        | NO       | PK     | -               | Nomor kursi (misal: `A1`, `B10`); unik per studio                          |
+
+---
+
+## 7. Tabel `schedules`
+
+Menyimpan jadwal penayangan film pada studio, tanggal, dan jam tertentu.
+
+| Nama Kolom   | Tipe Data           | Nullable | Key    | Default / Extra  | Constraint / Keterangan                                                         |
+| ------------ | ------------------- | -------- | ------ | ---------------- | ------------------------------------------------------------------------------- |
+| `id_jadwal`  | `INT UNSIGNED`      | NO       | PK     | `AUTO_INCREMENT` | Primary key, identitas unik jadwal tayang                                       |
+| `tgl_tayang` | `DATE`              | NO       | UQ     | -                | Bagian dari `UNIQUE uq_schedules_id_studio (id_studio, tgl_tayang, jam_tayang)` |
+| `jam_tayang` | `TIME`              | NO       | UQ     | -                | Bagian dari `UNIQUE uq_schedules_id_studio (id_studio, tgl_tayang, jam_tayang)` |
+| `kode_film`  | `INT`               | NO       | FK     | -                | Merujuk ke `films(kode_film)` (`ON DELETE RESTRICT`, `ON UPDATE CASCADE`)       |
+| `id_studio`  | `SMALLINT UNSIGNED` | NO       | FK, UQ | -                | Merujuk ke `studios(id_studio)` (`ON DELETE RESTRICT`, `ON UPDATE CASCADE`)     |
+
+**Unique Index Tambahan:**
+
+- `uq_schedules_id_studio (id_studio, tgl_tayang, jam_tayang)` — Mencegah jadwal ganda pada studio, tanggal, dan jam yang sama.
+- `uq_schedules_jadwal_studio (id_jadwal, id_studio)` — Menjadi target referensi _composite foreign key_ dari `transaction_details`.
+
+---
+
+## 8. Tabel `transactions`
+
+Menyimpan data _header_ transaksi pembelian tiket oleh member untuk satu jadwal tayang.
+
+| Nama Kolom      | Tipe Data         | Nullable | Key | Default / Extra     | Constraint / Keterangan                                                         |
+| --------------- | ----------------- | -------- | --- | ------------------- | ------------------------------------------------------------------------------- |
+| `id_transaksi`  | `BIGINT UNSIGNED` | NO       | PK  | `AUTO_INCREMENT`    | Primary key, identitas unik transaksi                                           |
+| `no_transaksi`  | `VARCHAR(20)`     | NO       | UQ  | -                   | `UNIQUE`; nomor bukti/kode transaksi                                            |
+| `tgl_transaksi` | `DATETIME`        | NO       | -   | `CURRENT_TIMESTAMP` | Tanggal dan waktu transaksi dibuat                                              |
+| `id_jadwal`     | `INT UNSIGNED`    | NO       | FK  | -                   | Merujuk ke `schedules(id_jadwal)` (`ON DELETE RESTRICT`, `ON UPDATE CASCADE`)   |
+| `id_member`     | `INT UNSIGNED`    | NO       | FK  | -                   | Merujuk ke `members(id_member)` (`ON DELETE RESTRICT`, `ON UPDATE CASCADE`)     |
+| `total_bayar`   | `DECIMAL(10,2)`   | NO       | -   | -                   | `CHECK (total_bayar >= 0)` (`chk_transactions_total`); total nominal pembayaran |
+
+**Unique Index Tambahan:**
+
+- `uq_transaction_id_jadwal (id_transaksi, id_jadwal)` — Menjadi target referensi _composite foreign key_ dari `transaction_details` untuk menjaga kesesuaian jadwal antara _header_ dan _detail_.
+
+---
+
+## 9. Tabel `transaction_details`
+
+Menyimpan rincian kursi yang dipesan dalam setiap transaksi sekaligus mengunci agar satu kursi tidak terjual dua kali pada jadwal yang sama.
+
+| Nama Kolom     | Tipe Data           | Nullable | Key        | Default / Extra | Constraint / Keterangan                                                                                           |
+| -------------- | ------------------- | -------- | ---------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `id_transaksi` | `BIGINT UNSIGNED`   | NO       | PK, FK     | -               | Bagian dari FK `(id_transaksi, id_jadwal)` ke `transactions(id_transaksi, id_jadwal)`                             |
+| `id_jadwal`    | `INT UNSIGNED`      | NO       | FK, UQ     | -               | Bagian dari FK ke `transactions` dan `schedules`; bagian dari `UNIQUE (id_jadwal, no_kursi)`                      |
+| `id_studio`    | `SMALLINT UNSIGNED` | NO       | FK         | -               | Bagian dari FK `(id_jadwal, id_studio)` ke `schedules` dan `(id_studio, no_kursi)` ke `seats`                     |
+| `no_kursi`     | `VARCHAR(5)`        | NO       | PK, FK, UQ | -               | Bagian dari PK `(id_transaksi, no_kursi)`, FK ke `seats(id_studio, no_kursi)`, dan `UNIQUE (id_jadwal, no_kursi)` |
+
+**Aturan Integritas Penting (`transaction_details`):**
+
+- `pk_transaction_details (id_transaksi, no_kursi)` — Mencegah nomor kursi yang sama masuk dua kali dalam satu transaksi.
+- `uq_transaction_details_seat (id_jadwal, no_kursi)` — Mencegah _double booking_ (satu kursi tidak dapat dipesan lebih dari satu kali pada jadwal tayang yang sama).
+- `fk_transaction_details_transactions` — `ON DELETE CASCADE`, `ON UPDATE CASCADE`.
+- `fk_transaction_details_schedules` — `ON DELETE RESTRICT`, `ON UPDATE CASCADE`.
+- `fk_transaction_details_seats` — `ON DELETE RESTRICT`, `ON UPDATE CASCADE`.

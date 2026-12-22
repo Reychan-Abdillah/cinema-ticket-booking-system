@@ -2,24 +2,12 @@ CREATE DATABASE IF NOT EXISTS db_penjualan_tiket_bioskop;
 USE db_penjualan_tiket_bioskop;
 
 CREATE TABLE members (
-    id_member VARCHAR(10) NOT NULL,
+    id_member INT UNSIGNED NOT NULL AUTO_INCREMENT,
     nama_member VARCHAR(50) NOT NULL,
+    telp_member VARCHAR(20) NOT NULL,
     PRIMARY KEY (id_member)
 );
 
-CREATE TABLE member_phones (
-    id_member VARCHAR(10) NOT NULL,
-    telp_member VARCHAR(20) NOT NULL,
-
-    CONSTRAINT pk_member_phones
-        PRIMARY KEY (id_member, telp_member),
-
-    CONSTRAINT fk_member_phones_member
-        FOREIGN KEY (id_member)
-        REFERENCES members (id_member)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE
-);
 
 CREATE TABLE films (
     kode_film INT NOT NULL AUTO_INCREMENT,
@@ -51,54 +39,58 @@ CREATE TABLE film_genres (
 
 
 CREATE TABLE studio_types (
-    tipe_studio VARCHAR(10) NOT NULL,
+    id_tipe_studio TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    tipe_studio VARCHAR(30) NOT NULL UNIQUE,
     harga_tiket DECIMAL(10, 2) NOT NULL,
-
-    PRIMARY KEY (tipe_studio),
+    PRIMARY KEY (id_tipe_studio),
 
     CONSTRAINT chk_studio_types_harga
         CHECK (harga_tiket > 0)
 );
 
 CREATE TABLE studios (
-    kode_studio VARCHAR(10) NOT NULL,
+    id_studio SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    kode_studio VARCHAR(10) NOT NULL UNIQUE,
     nama_studio VARCHAR(50) NOT NULL UNIQUE,
-    tipe_studio VARCHAR(10) NOT NULL,
+    id_tipe_studio TINYINT UNSIGNED NOT NULL,
 
-    PRIMARY KEY (kode_studio),
+    PRIMARY KEY (id_studio),
 
     CONSTRAINT fk_studios_studio_types
-        FOREIGN KEY (tipe_studio)
-        REFERENCES studio_types (tipe_studio)
+        FOREIGN KEY (id_tipe_studio)
+        REFERENCES studio_types (id_tipe_studio)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
 
 CREATE TABLE seats (
-    kode_studio VARCHAR(10) NOT NULL,
+    id_studio SMALLINT UNSIGNED NOT NULL,
     no_kursi VARCHAR(5) NOT NULL,
 
-    PRIMARY KEY (kode_studio, no_kursi),
+    PRIMARY KEY (id_studio, no_kursi),
 
     CONSTRAINT fk_seats_studios
-        FOREIGN KEY (kode_studio)
-        REFERENCES studios (kode_studio)
+        FOREIGN KEY (id_studio)
+        REFERENCES studios (id_studio)
         ON UPDATE CASCADE
         ON DELETE CASCADE
 );
 
 
 CREATE TABLE schedules (
-    id_jadwal VARCHAR(10) NOT NULL,
+    id_jadwal INT UNSIGNED NOT NULL AUTO_INCREMENT,
     tgl_tayang DATE NOT NULL,
     jam_tayang TIME NOT NULL,
     kode_film INT NOT NULL,
-    kode_studio VARCHAR(10) NOT NULL,
+    id_studio SMALLINT UNSIGNED NOT NULL,
 
     PRIMARY KEY (id_jadwal),
 
     CONSTRAINT uq_schedules_id_studio
-        UNIQUE (id_jadwal, kode_studio),
+        UNIQUE (id_studio, tgl_tayang, jam_tayang),
+
+    CONSTRAINT uq_schedules_jadwal_studio
+        UNIQUE (id_jadwal, id_studio),
 
     CONSTRAINT fk_schedules_films
         FOREIGN KEY (kode_film)
@@ -107,26 +99,28 @@ CREATE TABLE schedules (
         ON DELETE RESTRICT,
 
     CONSTRAINT fk_schedules_studios
-        FOREIGN KEY (kode_studio)
-        REFERENCES studios (kode_studio)
+        FOREIGN KEY (id_studio)
+        REFERENCES studios (id_studio)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
 
 CREATE TABLE transactions (
-    no_transaksi VARCHAR(10) NOT NULL,
-    tgl_beli DATE NOT NULL,
-    id_member VARCHAR(10) NOT NULL,
-    id_jadwal VARCHAR(10) NOT NULL,
+    id_transaksi BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    no_transaksi VARCHAR(20) NOT NULL UNIQUE,
+    tgl_transaksi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_jadwal INT UNSIGNED NOT NULL,
+    id_member INT UNSIGNED NOT NULL,
     total_bayar DECIMAL(10, 2) NOT NULL,
 
-    PRIMARY KEY (no_transaksi),
-
-    CONSTRAINT uq_transactions_id_jadwal
-        UNIQUE (no_transaksi, id_jadwal),
+    PRIMARY KEY (id_transaksi),
 
     CONSTRAINT chk_transactions_total
         CHECK (total_bayar >= 0),
+
+    CONSTRAINT uq_transaction_id_jadwal
+        UNIQUE (id_transaksi, id_jadwal),
+
 
     CONSTRAINT fk_transactions_members
         FOREIGN KEY (id_member)
@@ -143,32 +137,32 @@ CREATE TABLE transactions (
 
 
 CREATE TABLE transaction_details (
-    no_transaksi VARCHAR(10) NOT NULL,
-    id_jadwal VARCHAR(10) NOT NULL,
-    kode_studio VARCHAR(10) NOT NULL,
+    id_transaksi BIGINT UNSIGNED NOT NULL,
+    id_jadwal INT UNSIGNED NOT NULL,
+    id_studio SMALLINT UNSIGNED NOT NULL,
     no_kursi VARCHAR(5) NOT NULL,
 
     CONSTRAINT pk_transaction_details
-        PRIMARY KEY (no_transaksi, no_kursi),
+        PRIMARY KEY (id_transaksi, no_kursi),
 
     CONSTRAINT uq_transaction_details_seat
-        UNIQUE (id_jadwal, kode_studio, no_kursi),
+        UNIQUE (id_jadwal, no_kursi),
 
     CONSTRAINT fk_transaction_details_transactions
-        FOREIGN KEY (no_transaksi, id_jadwal)
-        REFERENCES transactions (no_transaksi, id_jadwal)
+        FOREIGN KEY (id_transaksi, id_jadwal)
+        REFERENCES transactions (id_transaksi, id_jadwal)
         ON UPDATE CASCADE
         ON DELETE CASCADE,
 
     CONSTRAINT fk_transaction_details_schedules
-        FOREIGN KEY (id_jadwal, kode_studio)
-        REFERENCES schedules (id_jadwal, kode_studio)
+        FOREIGN KEY (id_jadwal, id_studio)
+        REFERENCES schedules (id_jadwal, id_studio)
         ON UPDATE CASCADE
         ON DELETE RESTRICT,
 
     CONSTRAINT fk_transaction_details_seats
-        FOREIGN KEY (kode_studio, no_kursi)
-        REFERENCES seats (kode_studio, no_kursi)
+        FOREIGN KEY (id_studio, no_kursi)
+        REFERENCES seats (id_studio, no_kursi)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
