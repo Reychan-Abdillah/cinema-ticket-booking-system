@@ -1,4 +1,4 @@
-import AppError from "../utils/appError.js";
+import AppError from "../utils/appError.utils.js";
 import jsend from "../utils/jsend.utils.js";
 
 export const notFound = (req, res, next) => {
