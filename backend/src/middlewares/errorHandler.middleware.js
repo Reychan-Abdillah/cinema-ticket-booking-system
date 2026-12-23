@@ -24,7 +24,7 @@ const errorHandler = (err, req, res, next) => {
 
     // (Opsional) Tambahan umum MySQL jika ada kolom UNIQUE (seperti email/kode)
     if (err.code === "ER_DUP_ENTRY") {
-        err = new AppError("Data sudah terdaftar (duplikat)",
+        err = new AppError("Data sudah terdaftar",
             409);
     }
 
