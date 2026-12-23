@@ -42,7 +42,6 @@ const errorHandler = (err, req, res, next) => {
     // 4. Jika error 500 (Server Error), samarkan pesan jika bukan operational error
     return jsend.error(res, {
         message: err.isOperational ? err.message : "Internal Server Error",
-
     }, statusCode);
 };
 

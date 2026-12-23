@@ -5,7 +5,6 @@ class AppError extends Error {
 
         this.statusCode = statusCode;
         this.errors = errors;
-        // menandai error disengaja
         this.isOperational = true;
 
 

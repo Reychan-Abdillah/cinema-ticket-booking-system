@@ -42,6 +42,12 @@ const validateCreateFilm = (body = {}) => {
         })
     }
 
+    if (!Array.isArray(body.genreIds) || body.genreIds.length === 0) {
+        errors.push({
+            field: "genreIds",
+            message: "Genre wajib diisi"
+        });
+    }
     return errors
 }
 

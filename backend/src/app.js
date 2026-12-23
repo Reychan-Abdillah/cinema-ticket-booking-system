@@ -7,7 +7,7 @@ const app = express();
 
 app.use(express.json());
 app.use("/api/films", filmRoutes);
-app.use("api/genres", genreRoutes)
+app.use("/api/genres", genreRoutes)
 
 app.use(notFound);
 app.use(errorHandler);

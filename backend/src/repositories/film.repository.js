@@ -18,8 +18,6 @@ export const countAll = async () => {
     return total
 }
 
-
-
 export const createFilmWithGenres = (filmData) => {
     return withTransaction(db, async (connection) => {
         const {
