@@ -2,7 +2,8 @@ import * as filmService from "../services/film.service.js";
 import jsend from "../utils/jsend.utils.js";
 
 export const createFilm = async (req, res) => {
-    await filmService.createFilm(req.body);
+    const filmData = req.body
+    await filmService.createFilmWithGenres(filmData);
     return jsend.success(res, {}, 201);
 };
 

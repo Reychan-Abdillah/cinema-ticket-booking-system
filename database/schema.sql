@@ -10,7 +10,7 @@ CREATE TABLE members (
 
 
 CREATE TABLE films (
-    kode_film INT NOT NULL AUTO_INCREMENT,
+    kode_film INT UNSIGNED NOT NULL AUTO_INCREMENT,
     judul_film VARCHAR(100) NOT NULL,
     klasifikasi INT NOT NULL,
     durasi_menit INT NOT NULL,
@@ -33,7 +33,7 @@ CREATE TABLE genres (
 );
 
 CREATE TABLE film_genres (
-    kode_film INT NOT NULL,
+    kode_film INT UNSIGNED NOT NULL,
     id_genre TINYINT UNSIGNED NOT NULL,
 
     PRIMARY KEY (kode_film, id_genre),
@@ -49,7 +49,7 @@ CREATE TABLE film_genres (
         REFERENCES genres (id_genre)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
-)
+);
 
 
 CREATE TABLE studio_types (
@@ -79,7 +79,7 @@ CREATE TABLE studios (
 
 CREATE TABLE seats (
     id_studio SMALLINT UNSIGNED NOT NULL,
-    no_kursi VARCHAR(5) NOT NULL,
+    no_kursi VARCHAR(10) NOT NULL,
 
     PRIMARY KEY (id_studio, no_kursi),
 
@@ -95,7 +95,7 @@ CREATE TABLE schedules (
     id_jadwal INT UNSIGNED NOT NULL AUTO_INCREMENT,
     tgl_tayang DATE NOT NULL,
     jam_tayang TIME NOT NULL,
-    kode_film INT NOT NULL,
+    kode_film INT UNSIGNED NOT NULL,
     id_studio SMALLINT UNSIGNED NOT NULL,
 
     PRIMARY KEY (id_jadwal),
@@ -154,13 +154,17 @@ CREATE TABLE transaction_details (
     id_transaksi BIGINT UNSIGNED NOT NULL,
     id_jadwal INT UNSIGNED NOT NULL,
     id_studio SMALLINT UNSIGNED NOT NULL,
-    no_kursi VARCHAR(5) NOT NULL,
+    no_kursi VARCHAR(10) NOT NULL,
+    harga_tiket DECIMAL(10, 2) NOT NULL,
 
     CONSTRAINT pk_transaction_details
         PRIMARY KEY (id_transaksi, no_kursi),
 
     CONSTRAINT uq_transaction_details_seat
         UNIQUE (id_jadwal, no_kursi),
+
+    CONSTRAINT chk_transaction_details_harga
+        CHECK (harga_tiket >= 0),
 
     CONSTRAINT fk_transaction_details_transactions
         FOREIGN KEY (id_transaksi, id_jadwal)

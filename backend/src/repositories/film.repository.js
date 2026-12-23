@@ -1,12 +1,13 @@
 import db from "../config/db.js";
+import withTransaction from "../utils/dbTransaction.utils.js";
 
 
 // HTTP Method | Endpoint          | Controller    | Service       | Repository
 // ------------|-------------------|---------------|---------------|-----------
-// POST        | /films            | createFilm    | createFilm    | create /
-// GET         | /films            | getAllFilms   | getAllFilms   | findAll /
-// GET         | /films/:kode_film | getFilmByCode | getFilmByCode | findByCode /
-// PUT         | /films/:kode_film | updateFilm    | updateFilm    | update /
+// POST        | /films            | createFilm    | createFilm    | create
+// GET         | /films            | getAllFilms   | getAllFilms   | findAll
+// GET         | /films/:kode_film | getFilmByCode | getFilmByCode | findByCode
+// PATCH         | /films/:kode_film | updateFilm    | updateFilm    | update
 // DELETE      | /films/:kode_film | deleteFilm    | deleteFilm    | remove
 
 
@@ -18,16 +19,38 @@ export const countAll = async () => {
 }
 
 
-export const create = async (filmData) => {
-    const { judul_film, klasifikasi, durasi_menit,
-        sinopsis, poster_url, trailer_url } = filmData;
-    await db.execute(
-        `INSERT INTO films (judul_film, klasifikasi,
-        durasi_menit, sinopsis, poster_url, trailer_url)
-         VALUES ( ?, ?, ?, ?, ?, ?)`,
-        [judul_film, klasifikasi, durasi_menit, sinopsis, poster_url, trailer_url],
-    );
+
+export const createFilmWithGenres = (filmData) => {
+    return withTransaction(db, async (connection) => {
+        const {
+            judul_film,
+            klasifikasi,
+            durasi_menit,
+            sinopsis,
+            poster_url,
+            trailer_url,
+            genreIds
+        } = filmData;
+
+        const [result] = await connection.execute(
+            `INSERT INTO films (judul_film, klasifikasi, durasi_menit, sinopsis, poster_url, trailer_url)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [judul_film, klasifikasi, durasi_menit, sinopsis, poster_url, trailer_url]
+        );
+
+        const filmCode = result.insertId;
+
+        if (genreIds && genreIds.length > 0) {
+            const genreValues = genreIds.map((idGenre) => [filmCode, idGenre]);
+
+            await connection.query(
+                `INSERT INTO film_genres (kode_film, id_genre) VALUES ?`,
+                [genreValues]
+            );
+        }
+    });
 };
+
 
 export const findAll = async (limit, offset) => {
     const [rows] = await db.query(

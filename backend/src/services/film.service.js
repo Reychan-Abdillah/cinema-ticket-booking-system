@@ -1,10 +1,11 @@
-import * as filmRepository from "../repositories/film.repository.js";
-import AppError from "../utils/appError.js";
+import * as filmRepository from "../repositories/genre.repository.js";
+import AppError from "../utils/appError.utils.js";
 
-export const createFilm = (filmData) => {
-    return filmRepository.create(filmData);
+export const createFilmWithGenres = async (filmData) => {
+    await filmRepository.createFilmWithGenres(filmData);
 };
 
+// perlu perubahan perhitungan total agar performa database stabil
 export const getAllFilms = async (limit, offset) => {
     const films = await filmRepository.findAll(limit, offset)
     const total = await filmRepository.countAll();
