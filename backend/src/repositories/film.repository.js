@@ -1,16 +1,6 @@
 import db from "../config/db.js";
 import withTransaction from "../utils/dbTransaction.utils.js";
 
-
-// HTTP Method | Endpoint          | Controller    | Service       | Repository
-// ------------|-------------------|---------------|---------------|-----------
-// POST        | /films            | createFilm    | createFilm    | create
-// GET         | /films            | getAllFilms   | getAllFilms   | findAll
-// GET         | /films/:kode_film | getFilmByCode | getFilmByCode | findByCode
-// PATCH         | /films/:kode_film | updateFilm    | updateFilm    | update
-// DELETE      | /films/:kode_film | deleteFilm    | deleteFilm    | remove
-
-
 export const countAll = async () => {
     const [[{ total }]] = await db.query(
         `SELECT COUNT(*) AS total FROM films`
