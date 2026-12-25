@@ -46,14 +46,14 @@
             <mxRectangle height="30" width="150" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="VVpnKgLiMumxoQd2knnK-4" edge="1" parent="1" source="dDSQbVYkTSoJSj1116xt-93" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;endArrow=ERzeroToMany;endFill=0;startArrow=ERmandOne;startFill=0;" target="dDSQbVYkTSoJSj1116xt-132">
-          <mxGeometry relative="1" x="0.2232" as="geometry">
+        <mxCell id="VVpnKgLiMumxoQd2knnK-4" edge="1" parent="1" source="dDSQbVYkTSoJSj1116xt-93" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;endArrow=ERzeroToMany;endFill=0;startArrow=ERmandOne;startFill=0;" target="dDSQbVYkTSoJSj1116xt-141">
+          <mxGeometry relative="1" x="-0.2143" as="geometry">
             <mxPoint x="240.47000000000025" y="383.0100000000001" as="sourcePoint" />
             <mxPoint x="133" y="557.2" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="dDSQbVYkTSoJSj1116xt-92" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;" value="films" vertex="1">
-          <mxGeometry height="240" width="170" x="213" y="332" as="geometry" />
+          <mxGeometry height="240" width="170" x="218" y="332" as="geometry" />
         </mxCell>
         <mxCell id="dDSQbVYkTSoJSj1116xt-93" parent="dDSQbVYkTSoJSj1116xt-92" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" value="" vertex="1">
           <mxGeometry height="30" width="170" y="30" as="geometry" />
@@ -622,7 +622,7 @@
           <mxGeometry relative="1" x="0.0053" as="geometry" />
         </mxCell>
         <mxCell id="WnjZ9wchICrLvier6lnQ-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="perubahan pada tabel ini adalah menambahkan harga per tiket&amp;nbsp;" vertex="1">
-          <mxGeometry height="30" width="185" x="-578" y="339" as="geometry" />
+          <mxGeometry height="30" width="185" x="-575.5" y="308" as="geometry" />
         </mxCell>
         <mxCell id="E9uKEHi2jka3M10vmQAg-47" edge="1" parent="1" source="WnjZ9wchICrLvier6lnQ-5" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;curved=0;startArrow=ERoneToMany;startFill=0;endArrow=ERmandOne;endFill=0;" target="dDSQbVYkTSoJSj1116xt-106">
           <mxGeometry relative="1" as="geometry" />
