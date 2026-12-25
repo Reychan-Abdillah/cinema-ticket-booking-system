@@ -51,7 +51,6 @@ CREATE TABLE film_genres (
         ON DELETE RESTRICT
 );
 
-
 CREATE TABLE studio_types (
     id_tipe_studio TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     tipe_studio VARCHAR(30) NOT NULL UNIQUE,
@@ -78,16 +77,22 @@ CREATE TABLE studios (
 );
 
 CREATE TABLE seats (
+    id_seat INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     id_studio SMALLINT UNSIGNED NOT NULL,
     no_kursi VARCHAR(10) NOT NULL,
+    baris_label VARCHAR(5) NOT NULL,
+    baris_grid TINYINT UNSIGNED NOT NULL,
+    kolom_grid TINYINT UNSIGNED NOT NULL,
+    kategori_kursi VARCHAR(20) NOT NULL DEFAULT 'REGULAR',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
 
-    PRIMARY KEY (id_studio, no_kursi),
+    UNIQUE KEY uq_studio_no_kursi (id_studio, no_kursi),
+    UNIQUE KEY uq_studio_grid_pos (id_studio, baris_grid, kolom_grid),
 
-    CONSTRAINT fk_seats_studios
-        FOREIGN KEY (id_studio)
-        REFERENCES studios (id_studio)
-        ON UPDATE CASCADE
+    CONSTRAINT fk_seats_studio
+        FOREIGN KEY (id_studio) REFERENCES studios(id_studio)
         ON DELETE CASCADE
+        ON UPDATE CASCADE
 );
 
 
@@ -135,7 +140,6 @@ CREATE TABLE transactions (
     CONSTRAINT uq_transaction_id_jadwal
         UNIQUE (id_transaksi, id_jadwal),
 
-
     CONSTRAINT fk_transactions_members
         FOREIGN KEY (id_member)
         REFERENCES members (id_member)
@@ -148,7 +152,6 @@ CREATE TABLE transactions (
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
-
 
 CREATE TABLE transaction_details (
     id_transaksi BIGINT UNSIGNED NOT NULL,
