@@ -130,7 +130,7 @@ CREATE TABLE transactions (
     tgl_transaksi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_jadwal INT UNSIGNED NOT NULL,
     id_member INT UNSIGNED NOT NULL,
-    total_bayar DECIMAL(10, 2) NOT NULL,
+    total_bayar DECIMAL(10, 2) DEFAULT NULL,
 
     PRIMARY KEY (id_transaksi),
 
