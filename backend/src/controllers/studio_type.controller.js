@@ -4,7 +4,7 @@ import jsend from "../utils/jsend.utils.js"
 export const createStudioType = async (req, res) => {
     const studioType = req.body
     await studioTypeService.createStudioType(studioType)
-    return jsend.success(res)
+    return jsend.success(res, null, 201);
 }
 
 export const getAllStudioType = async (req, res) => {

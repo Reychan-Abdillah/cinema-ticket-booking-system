@@ -5,7 +5,7 @@ import jsend from "../utils/jsend.utils.js"
 export const createStudio = async (req, res) => {
     const studio = req.body
     const result = await studioService.createStudio(studio)
-    return jsend.success(res, result)
+    return jsend.success(res, result, 201)
 }
 
 export const getAllStudios = async (req, res) => {

@@ -4,6 +4,7 @@ import jsend from "../utils/jsend.utils.js";
 export const createSchedule = async (req, res) => {
     const schedule = req.body
     await scheduleService.createSchedule(schedule)
+    return jsend.success(res, null, 201);
 }
 
 export const getAllSchedules = async (req, res) => {
