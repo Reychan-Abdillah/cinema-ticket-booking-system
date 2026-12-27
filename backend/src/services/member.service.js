@@ -21,13 +21,13 @@ export const getMemberById = async (id_member) => {
 };
 
 export const updateMember = async (id_member, member) => {
-    const affectedRows = await memberRepository.update(id_member, member);
+    const existingMember = await memberRepository.getById(id_member);
 
-    if (affectedRows === 0) {
+    if (!existingMember) {
         throw new AppError("Member tidak ditemukan", 404);
     }
 
-    return affectedRows;
+    return memberRepository.update(id_member, member);
 };
 
 export const deleteMember = async (id_member) => {

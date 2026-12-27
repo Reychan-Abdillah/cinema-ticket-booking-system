@@ -2,8 +2,9 @@
 const validateMember = (body) => {
     const errors = [];
 
-    const { nama_member, telp_member } = body;
+    const { nama_member, email, telp_member } = body;
 
+    // Validasi nama member
     if (
         typeof nama_member !== "string" ||
         nama_member.trim() === ""
@@ -19,6 +20,28 @@ const validateMember = (body) => {
         });
     }
 
+    // Validasi email
+    if (
+        typeof email !== "string" ||
+        email.trim() === ""
+    ) {
+        errors.push({
+            field: "email",
+            message: "Email wajib diisi"
+        });
+    } else if (email.trim().length > 100) {
+        errors.push({
+            field: "email",
+            message: "Email maksimal 100 karakter"
+        });
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        errors.push({
+            field: "email",
+            message: "Format email tidak valid"
+        });
+    }
+
+    // Validasi nomor telepon
     if (
         typeof telp_member !== "string" ||
         telp_member.trim() === ""

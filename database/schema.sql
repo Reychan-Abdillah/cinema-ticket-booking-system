@@ -4,10 +4,18 @@ USE db_penjualan_tiket_bioskop;
 CREATE TABLE members (
     id_member INT UNSIGNED NOT NULL AUTO_INCREMENT,
     nama_member VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL,
     telp_member VARCHAR(20) NOT NULL,
-    PRIMARY KEY (id_member)
-);
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
 
+    PRIMARY KEY (id_member),
+    UNIQUE KEY uq_members_email (email),
+    UNIQUE KEY uq_members_telp (telp_member)
+);
 
 CREATE TABLE films (
     kode_film INT UNSIGNED NOT NULL AUTO_INCREMENT,

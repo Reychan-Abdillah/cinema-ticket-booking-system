@@ -2,12 +2,18 @@
 import db from "../config/db.js";
 
 export const create = async (member) => {
-    const { nama_member, telp_member } = member;
+    const { nama_member, email, telp_member } = member;
 
     const [result] = await db.query(
-        `INSERT INTO members (nama_member, telp_member)
-         VALUES (?, ?)`,
-        [nama_member, telp_member]
+        `INSERT INTO members (
+            nama_member,
+            email,
+            telp_member,
+            password_hash,
+            role
+        )
+        VALUES (?, ?, ?, ?, 'user')`,
+        [nama_member, email, telp_member, member.password_hash]
     );
 
     return result.insertId;
@@ -18,7 +24,11 @@ export const getAll = async () => {
         `SELECT
             id_member,
             nama_member,
-            telp_member
+            email,
+            telp_member,
+            role,
+            created_at,
+            updated_at
          FROM members
          ORDER BY id_member DESC`
     );
@@ -31,7 +41,11 @@ export const getById = async (id_member) => {
         `SELECT
             id_member,
             nama_member,
-            telp_member
+            email,
+            telp_member,
+            role,
+            created_at,
+            updated_at
          FROM members
          WHERE id_member = ?`,
         [id_member]
@@ -41,13 +55,16 @@ export const getById = async (id_member) => {
 };
 
 export const update = async (id_member, member) => {
-    const { nama_member, telp_member } = member;
+    const { nama_member, email, telp_member } = member;
 
     const [result] = await db.query(
         `UPDATE members
-         SET nama_member = ?, telp_member = ?
+         SET
+            nama_member = ?,
+            email = ?,
+            telp_member = ?
          WHERE id_member = ?`,
-        [nama_member, telp_member, id_member]
+        [nama_member, email, telp_member, id_member]
     );
 
     return result.affectedRows;
