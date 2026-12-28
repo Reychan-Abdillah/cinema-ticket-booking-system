@@ -22,13 +22,12 @@ const errorHandler = (err, req, res, next) => {
         );
     }
 
-    // (Opsional) Tambahan umum MySQL jika ada kolom UNIQUE (seperti email/kode)
     if (err.code === "ER_DUP_ENTRY") {
         err = new AppError("Data sudah terdaftar",
             409);
     }
 
-    // 2. Baru ambil statusCode SETELAH proses normalisasi error di atas
+
     const statusCode = err.statusCode || 500;
 
     // 3. Jika error 4xx (Client / Operational Error), gunakan jsend.fail
