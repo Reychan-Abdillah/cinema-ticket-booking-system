@@ -1,4 +1,4 @@
-import * as scheduleRepository from "../repositories/schedules.repository.js"
+import * as scheduleRepository from "../repositories/schedule.repository.js"
 import AppError from "../utils/appError.utils.js"
 
 
