@@ -23,11 +23,27 @@ const errorHandler = (err, req, res, next) => {
     }
 
     if (err.code === "ER_DUP_ENTRY") {
-        err = new AppError("Data sudah terdaftar",
-            409);
+        if (err.message.includes("uq_members_email")) {
+            err = new AppError("Email sudah terdaftar", 409)
+        }
+        else if (err.message.includes("uq_members_telp")) {
+            err = new AppError("Nomor telepon sudah terdaftar", 409)
+        }
+        else {
+            err = new AppError("Data sudah terdaftar", 409);
+        }
+    }
+    if (err.name === "JsonWebTokenError") {
+        err = new AppError("Token tidak valid", 401);
     }
 
+    if (err.name === "TokenExpiredError") {
+        err = new AppError("Token sudah kedaluwarsa, silakan login kembali", 401);
+    }
 
+    if (err.name === "NotBeforeError") {
+        err = new AppError("Token belum aktif, silakan coba beberapa saat lagi", 401);
+    }
     const statusCode = err.statusCode || 500;
 
     // 3. Jika error 4xx (Client / Operational Error), gunakan jsend.fail
