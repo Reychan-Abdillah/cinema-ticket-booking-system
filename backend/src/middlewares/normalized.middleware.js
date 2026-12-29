@@ -20,6 +20,9 @@ const normalize = (value) => {
 };
 
 const normalizeRequest = (req, res, next) => {
+    if (!req.body || typeof req.body !== "object") {
+        return next();
+    }
     req.body = normalize(req.body);
 
     if (typeof req.body.email === "string") {
