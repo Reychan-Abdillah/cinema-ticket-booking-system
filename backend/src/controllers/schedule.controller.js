@@ -1,4 +1,4 @@
-import * as scheduleService from "../services/schedules.service.js";
+import * as scheduleService from "../services/schedule.service.js";
 import jsend from "../utils/jsend.utils.js";
 
 export const createSchedule = async (req, res) => {
