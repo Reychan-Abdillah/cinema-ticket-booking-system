@@ -1,10 +1,6 @@
 import db from "../config/db.js";
 import withTransaction from "../utils/dbTransaction.utils.js";
 
-
-
-
-
 export const getAllForAdmin = async () => {
     const [rows] = await db.query(
         `SELECT
@@ -150,7 +146,7 @@ export const getAllForAdmin = async () => {
 
 
 export const create = async (transaction) => {
-    const { no_transaksi, id_jadwal, id_member, kursi } = transaction;
+    const { id_jadwal, id_member, kursi } = transaction;
 
     return withTransaction(db, async (Connection) => {
         const [schedulesRow] = await Connection.query(
@@ -169,6 +165,13 @@ export const create = async (transaction) => {
         const id_studio = schedulesRow[0].id_studio;
         const harga_tiket = Number(schedulesRow[0].harga_tiket);
         const total_bayar = harga_tiket * kursi.length;
+
+        const [row] = await Connection.query(
+            `SELECT COALESCE(MAX(CAST(SUBSTRING(no_transaksi, 4) AS UNSIGNED)), 0) AS last_number
+        FROM transactions FOR UPDATE`
+        )
+        const nextNum = Number(row[0].last_number) + 1
+        const no_transaksi = `TX-${String(nextNum).padStart(2, '0')}`
 
         const [result] = await Connection.query(
             `INSERT INTO transactions
@@ -199,17 +202,20 @@ export const create = async (transaction) => {
     });
 };
 
-export const getAll = async () => {
+export const findByIdMember = async (id_member) => {
     const [rows] = await db.query(
         `SELECT
-            id_transaksi,
-            no_transaksi,
-            id_jadwal,
-            id_member,
-            tgl_transaksi,
-            total_bayar
-        FROM transactions
-        ORDER BY id_transaksi DESC`
+            t.no_transaksi,
+            t.tgl_transaksi,
+            j.id_jadwal,
+            s.nama_studio,
+            t.total_bayar
+        FROM transactions AS t
+        JOIN schedules AS j ON j.id_jadwal = t.id_jadwal
+        JOIN studios AS s ON s.id_studio = j.id_studio
+        WHERE t.id_member = ?
+        ORDER BY t.id_transaksi DESC`,
+        [id_member]
     );
 
     return rows;
@@ -224,7 +230,9 @@ export const getById = async (id_transaksi) => {
             m.nama_member, m.telp_member,
             sc.tgl_tayang, sc.jam_tayang,
             f.kode_film, f.judul_film,
-            s.id_studio, s.kode_studio, s.nama_studio, td.no_kursi, td.harga_tiket
+            s.id_studio, s.kode_studio, s.nama_studio,
+
+            td.no_kursi, td.harga_tiket
 
         FROM transactions AS t
         JOIN members AS m
