@@ -1,25 +1,27 @@
 import db from "../config/db.js"
 
 export const create = async (userData) => {
-    const { nama_member, email, telp_member, password_hash } = userData
+    const { nama_member, email, telp_member, password_hash, role } = userData
+    const newUser = [
+        nama_member,
+        email,
+        telp_member,
+        password_hash,
+        role ?? "user"
+    ]
     const [result] = await db.query(
-        `INSERT INTO members (nama_member, email, telp_member, password_hash)
+        `INSERT INTO members (nama_member, email, telp_member, password_hash, role)
         VALUES
-        (?, ?, ?, ?)`,
-        [nama_member, email, telp_member, password_hash]
+        (?, ?, ?, ?, ?)`,
+        newUser
     )
     return result
 }
 
 export const findByEmail = async (email) => {
     const [rows] = await db.query(
-        `SELECT
-            id_member,
-            nama_member,
-            email,
-            telp_member,
-            password_hash,
-            role
+        `SELECT id_member, nama_member, email,
+            telp_member, password_hash, role
          FROM members
          WHERE email = ?`,
         [email]
