@@ -1,20 +1,21 @@
 import { Router } from "express";
 import {
-    createMember,
-    deleteMember,
     getAllMembers,
     getMemberById,
     updateMember
 } from "../controllers/member.controller.js";
+
+import authenticate from "../middlewares/authenticate.middleware.js";
+import authorize from "../middlewares/authorization.middleware.js";
 import validateRequest from "../middlewares/validateRequest.middleware.js";
 import validateUpdateMember from "../validator/member.validator.js";
 
 const router = Router();
 
-router.post("/", validateRequest(validateUpdateMember), createMember);
-router.get("/", getAllMembers);
-router.get("/:id_member", getMemberById);
-router.put("/:id_member", validateRequest(validateUpdateMember), updateMember);
-router.delete("/:id_member", deleteMember);
+router.get("/", authenticate, authorize("admin"), getAllMembers);
+
+router.get("/:id_member", authenticate, authorize("admin", "user"), getMemberById);
+router.put("/:id_member", authenticate, authorize("admin", "user"), validateRequest(validateUpdateMember),
+    updateMember);
 
 export default router;
