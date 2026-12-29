@@ -6,16 +6,12 @@ import {
     getMemberById,
     updateMember
 } from "../controllers/member.controller.js";
-import {
-    validateCreateMember,
-    validateUpdateMember
-} from "../validators/member.validator.js";
-
 import validateRequest from "../middlewares/validateRequest.middleware.js";
+import validateUpdateMember from "../validator/member.validator.js";
 
 const router = Router();
 
-router.post("/", validateRequest(validateCreateMember), createMember);
+router.post("/", validateRequest(validateUpdateMember), createMember);
 router.get("/", getAllMembers);
 router.get("/:id_member", getMemberById);
 router.put("/:id_member", validateRequest(validateUpdateMember), updateMember);

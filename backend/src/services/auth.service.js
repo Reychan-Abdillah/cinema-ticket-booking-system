@@ -13,23 +13,12 @@ export const register = async (user) => {
     const userData = {
         ...user,
         password_hash
-
     };
     delete userData.password;
 
-    try {
-        result = await authRepository.create(userData);
-    } catch (err) {
-        if (err.code === "ER_DUP_ENTRY") {
-            if (err.message.includes("uq_members_email")) {
-                throw new AppError("Email sudah terdaftar", 409);
-            }
-            if (err.message.includes("uq_members_telp")) {
-                throw new AppError("Nomor telepon sudah terdaftar", 409);
-            }
-        }
-        throw err;
-    }
+
+    result = await authRepository.create(userData);
+
     const token = jwt.sign(
         {
             id_member: result.insertId,
