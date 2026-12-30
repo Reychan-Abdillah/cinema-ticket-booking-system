@@ -21,13 +21,14 @@ export const getTransactionByIdMember = async (id_member) => {
 
 export const getTransactionByIdTransaction = async (id_transaksi, user) => {
     const transaction = await transactionRepository.getById(id_transaksi);
-    if (!transaction) {
+
+    const isAdmin = user.role === "admin";
+    const isOwner = transaction && Number(transaction.id_member) === Number(user.id_member);
+
+    if (!transaction || (!isAdmin && !isOwner)) {
         throw new AppError("Transaksi tidak ditemukan", 404);
     }
-    const isAdmin = user.role === "admin"
-    const isOwner = Number(transaction.id_member) === Number(user.id_member)
-    if (!isAdmin && !isOwner) {
-        throw new AppError("Transaksi tidak ditemukan", 404);
-    }
+
     return transaction;
 };
+
