@@ -27,7 +27,7 @@ export const getTransactionByIdTransaction = async (id_transaksi, user) => {
     const isAdmin = user.role === "admin"
     const isOwner = Number(transaction.id_member) === Number(user.id_member)
     if (!isAdmin && !isOwner) {
-        throw new AppError("Anda tidak memiliki akses ke transaksi ini", 403);
+        throw new AppError("Transaksi tidak ditemukan", 404);
     }
     return transaction;
 };
