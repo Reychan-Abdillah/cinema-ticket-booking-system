@@ -4,6 +4,7 @@ import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from "./config/swagger.js";
 import errorHandler, { notFound } from "./middlewares/errorHandler.middleware.js";
 import normalizeRequest from "./middlewares/normalized.middleware.js";
+import { apiLimit } from "./middlewares/rateLimiter.middleware.js";
 import authRoutes from "./routes/auth.routes.js";
 import filmRoutes from "./routes/film.routes.js";
 import genreRoutes from "./routes/genre.routes.js";
@@ -13,8 +14,11 @@ import seatRoutes from "./routes/seat.route.js";
 import studioRoutes from "./routes/studio.routes.js";
 import studioTypeRoutes from "./routes/studio_type.route.js";
 import transactionRoutes from "./routes/transaction.routes.js";
+
 const app = express();
 
+app.set("trust proxy", 1);
+app.use("/api", apiLimit)
 app.use(cookieParser());
 app.use(express.json());
 if (process.env.NODE_ENV !== "production") {
