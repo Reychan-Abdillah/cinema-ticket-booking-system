@@ -1,0 +1,258 @@
+paths:
+    /api/genres:
+        get:
+            summary: Get all genres
+            tags:
+                - Genres
+            responses:
+                "200":
+                    description: OK - Successfully retrieved the list of all genres with their film usage counts.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - status
+                                    - data
+                                properties:
+                                    status:
+                                        type: string
+                                        enum:
+                                            - success
+                                    data:
+                                        type: array
+                                        items:
+                                            type: object
+                                            properties:
+                                                id_genre:
+                                                    type: integer
+                                                    example: 1
+                                                genre:
+                                                    type: string
+                                                    example: Action
+                                                dipakai:
+                                                    type: integer
+                                                    example: 4
+                            example:
+                                status: success
+                                data:
+                                    - id_genre: 1
+                                      genre: Action
+                                      dipakai: 4
+                                    - id_genre: 2
+                                      genre: Adventure
+                                      dipakai: 5
+
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        post:
+            summary: Create a new genre (Admin Only)
+            tags:
+                - Genres
+            security:
+                - cookieAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - genre
+                            properties:
+                                genre:
+                                    type: string
+                                    example: Horror
+                        example:
+                            genre: Horror
+            responses:
+                "201":
+                    description: Created - Genre resource successfully created.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessEmpty"
+                            example:
+                                status: success
+                                data: null
+
+                "400":
+                    description: Bad Request - Invalid input format or validation failed.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Validasi request gagal
+                                    errors:
+                                        - field: genre
+                                          message: genre wajib diisi
+
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+
+                "409":
+                    description: Conflict - Genre with the specified name already exists.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Data sudah terdaftar
+
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+    /api/genres/{id_genre}:
+        patch:
+            summary: Update a genre (Admin Only)
+            tags:
+                - Genres
+            security:
+                - cookieAuth: []
+            parameters:
+                - in: path
+                  name: id_genre
+                  required: true
+                  schema:
+                      type: integer
+                  example: 1
+                  description: Unique identifier of the genre to be updated.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - genre
+                            properties:
+                                genre:
+                                    type: string
+                                    example: Horror
+                        example:
+                            genre: Horror
+            responses:
+                "200":
+                    description: OK - Genre resource successfully updated.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessEmpty"
+                            example:
+                                status: success
+                                data: null
+
+                "400":
+                    description: Bad Request - Invalid input format or validation failed.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Validasi request gagal
+                                    errors:
+                                        - field: genre
+                                          message: genre wajib diisi
+
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+
+                "404":
+                    description: Not Found - Genre with the specified ID does not exist.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Genre Not Found
+
+                "409":
+                    description: Conflict - Genre with the specified name already exists.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Data sudah terdaftar
+
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        delete:
+            summary: Delete a genre (Admin Only)
+            tags:
+                - Genres
+            security:
+                - cookieAuth: []
+            parameters:
+                - in: path
+                  name: id_genre
+                  required: true
+                  schema:
+                      type: integer
+                  example: 1
+                  description: Unique identifier of the genre to be deleted.
+            responses:
+                "200":
+                    description: OK - Genre resource successfully deleted.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessEmpty"
+                            example:
+                                status: success
+                                data: null
+
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+
+                "404":
+                    description: Not Found - Genre with the specified ID does not exist.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Genre Not Found
+
+                "409":
+                    description: Conflict - Cannot delete genre because it is still referenced by existing films (ON DELETE RESTRICT).
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Data tidak dapat dihapus karena masih berelasi dengan data lain
+
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
