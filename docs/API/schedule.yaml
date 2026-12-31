@@ -1,0 +1,194 @@
+paths:
+    /api/schedules:
+        get:
+            summary: Get all schedules
+            tags:
+                - Schedules
+            description: Retrieve all available film schedules.
+            responses:
+                "200":
+                    description: OK - Successfully retrieved all schedules.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data:
+                                    - id_jadwal: 1
+                                      tgl_tayang: "2027-01-05"
+                                      jam_tayang: "14:00:00"
+                                      kode_film: 1
+                                      id_studio: 2
+                                    - id_jadwal: 2
+                                      tgl_tayang: "2027-01-05"
+                                      jam_tayang: "17:00:00"
+                                      kode_film: 2
+                                      id_studio: 1
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        post:
+            summary: Create a schedule
+            tags:
+                - Schedules
+            description: >
+                Create a new film schedule by assigning an existing film to an existing
+                studio on a specified date and time. The combination of studio, date,
+                and time must be unique.
+            security:
+                - cookieAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - tgl_tayang
+                                - jam_tayang
+                                - kode_film
+                                - id_studio
+                            properties:
+                                tgl_tayang:
+                                    type: string
+                                    format: date
+                                    example: "2027-01-05"
+                                    description: Screening date in YYYY-MM-DD format.
+                                jam_tayang:
+                                    type: string
+                                    example: "14:00:00"
+                                    description: Screening time in HH:mm or HH:mm:ss format.
+                                kode_film:
+                                    type: integer
+                                    example: 1
+                                    description: Existing film code.
+                                id_studio:
+                                    type: integer
+                                    example: 2
+                                    description: Existing studio ID.
+            responses:
+                "201":
+                    description: Created - Schedule successfully created.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data: null
+                "400":
+                    description: Bad Request - Invalid request data or referenced film/studio does not exist.
+                    content:
+                        application/json:
+                            examples:
+                                validationError:
+                                    summary: Request validation failed
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: "Validasi request gagal"
+                                            errors:
+                                                - field: "tgl_tayang"
+                                                  message: "Tanggal tayang wajib diisi"
+                                referenceNotFound:
+                                    summary: Referenced film or studio does not exist
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: "Data referensi tidak ditemukan"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "409":
+                    description: Conflict - A schedule already exists for the same studio, date, and time.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Data sudah terdaftar"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+    /api/schedules/{id_jadwal}:
+        parameters:
+            - in: path
+              name: id_jadwal
+              required: true
+              schema:
+                  type: integer
+              description: Unique schedule ID.
+
+        get:
+            summary: Get schedule by ID
+            tags:
+                - Schedules
+            responses:
+                "200":
+                    description: OK - Successfully retrieved the schedule.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data:
+                                    id_jadwal: 1
+                                    tgl_tayang: "2027-01-05"
+                                    jam_tayang: "14:00:00"
+                                    kode_film: 1
+                                    id_studio: 2
+                "404":
+                    description: Not Found - Schedule does not exist.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Schedule Not Found"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        delete:
+            summary: Delete a schedule
+            tags:
+                - Schedules
+            description: >
+                Delete an existing schedule. A schedule cannot be deleted if it is
+                referenced by existing transactions.
+            security:
+                - cookieAuth: []
+            responses:
+                "200":
+                    description: OK - Schedule successfully deleted.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data: null
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    description: Not Found - Schedule does not exist.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Schedule Not Found"
+                "409":
+                    description: Conflict - Schedule cannot be deleted because it is referenced by existing transactions.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Data tidak dapat dihapus karena masih berelasi dengan data lain"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
