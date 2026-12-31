@@ -9,7 +9,7 @@ export const getAllStudioType = () => {
 }
 
 export const updateStudioType = async (studioType, studioTypeId) => {
-    const affectedRows = await studioTypeRepository.update(studioTypeId, studioType)
+    const affectedRows = await studioTypeRepository.update(studioType, studioTypeId)
     if (affectedRows === 0) {
         throw new AppError("Studio Type Not Found", 404)
     }
