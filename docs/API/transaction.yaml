@@ -1,0 +1,460 @@
+paths:
+    /api/transactions:
+        get:
+            summary: Get all transactions (Admin Only)
+            description: Mengambil seluruh data transaksi dari semua member beserta detail member, jadwal, film, studio, tipe studio, dan kursi yang dipesan.
+            tags:
+                - Transactions
+            security:
+                - cookieAuth: []
+            responses:
+                "200":
+                    description: OK - Berhasil mengambil seluruh data transaksi.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                                        enum:
+                                            - success
+                                    data:
+                                        type: array
+                                        items:
+                                            type: object
+                                            properties:
+                                                id_transaksi:
+                                                    type: integer
+                                                no_transaksi:
+                                                    type: string
+                                                tgl_transaksi:
+                                                    type: string
+                                                    format: date-time
+                                                id_jadwal:
+                                                    type: integer
+                                                id_member:
+                                                    type: integer
+                                                total_bayar:
+                                                    type: string
+                                                member:
+                                                    type: object
+                                                    properties:
+                                                        nama_member:
+                                                            type: string
+                                                        telp_member:
+                                                            type: string
+                                                jadwal:
+                                                    type: object
+                                                    properties:
+                                                        tgl_tayang:
+                                                            type: string
+                                                            format: date-time
+                                                        jam_tayang:
+                                                            type: string
+                                                        film:
+                                                            type: object
+                                                            properties:
+                                                                kode_film:
+                                                                    type: integer
+                                                                judul_film:
+                                                                    type: string
+                                                                klasifikasi:
+                                                                    type: integer
+                                                                durasi_menit:
+                                                                    type: integer
+                                                                sinopsis:
+                                                                    type: string
+                                                                poster_url:
+                                                                    type: string
+                                                                trailer_url:
+                                                                    type: string
+                                                        studio:
+                                                            type: object
+                                                            properties:
+                                                                id_studio:
+                                                                    type: integer
+                                                                kode_studio:
+                                                                    type: string
+                                                                nama_studio:
+                                                                    type: string
+                                                                tipe_studio:
+                                                                    type: object
+                                                                    properties:
+                                                                        id_tipe_studio:
+                                                                            type: integer
+                                                                        tipe_studio:
+                                                                            type: string
+                                                                        harga_tiket:
+                                                                            type: string
+                                                kursi:
+                                                    type: array
+                                                    items:
+                                                        type: object
+                                                        properties:
+                                                            no_kursi:
+                                                                type: string
+                                                            harga_tiket:
+                                                                type: string
+                                                            id_seat:
+                                                                type: integer
+                                                            baris_label:
+                                                                type: string
+                                                            baris_grid:
+                                                                type: integer
+                                                            kolom_grid:
+                                                                type: integer
+                                                            kategori_kursi:
+                                                                type: string
+                                                            is_active:
+                                                                type: integer
+                            example:
+                                status: success
+                                data:
+                                    - id_transaksi: 10
+                                      no_transaksi: TX-10
+                                      tgl_transaksi: "2026-12-31T14:30:00.000Z"
+                                      id_jadwal: 5
+                                      id_member: 11
+                                      total_bayar: "100000.00"
+                                      member:
+                                          nama_member: Budi Santoso
+                                          telp_member: "081234567890"
+                                      jadwal:
+                                          tgl_tayang: "2027-01-01T17:00:00.000Z"
+                                          jam_tayang: "19:30:00"
+                                          film:
+                                              kode_film: 1
+                                              judul_film: Inception
+                                              klasifikasi: 13
+                                              durasi_menit: 148
+                                              sinopsis: A thief who steals corporate secrets...
+                                              poster_url: https://example.com
+                                              trailer_url: https://example.com
+                                          studio:
+                                              id_studio: 1
+                                              kode_studio: STD-01
+                                              nama_studio: Studio 1
+                                              tipe_studio:
+                                                  id_tipe_studio: 1
+                                                  tipe_studio: Regular
+                                                  harga_tiket: "50000.00"
+                                      kursi:
+                                          - no_kursi: A1
+                                            harga_tiket: "50000.00"
+                                            id_seat: 1
+                                            baris_label: A
+                                            baris_grid: 1
+                                            kolom_grid: 1
+                                            kategori_kursi: REGULAR
+                                            is_active: 1
+                                          - no_kursi: A2
+                                            harga_tiket: "50000.00"
+                                            id_seat: 2
+                                            baris_label: A
+                                            baris_grid: 1
+                                            kolom_grid: 2
+                                            kategori_kursi: REGULAR
+                                            is_active: 1
+
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        post:
+            summary: Create a new transaction (User Only)
+            description: Membuat transaksi pemesanan tiket baru berdasarkan id_jadwal dan daftar nomor kursi.
+            tags:
+                - Transactions
+            security:
+                - cookieAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - id_jadwal
+                                - kursi
+                            properties:
+                                id_jadwal:
+                                    type: integer
+                                    example: 5
+                                kursi:
+                                    type: array
+                                    items:
+                                        type: string
+                                    example:
+                                        - A1
+                                        - A2
+            responses:
+                "201":
+                    description: Created - Transaksi berhasil dibuat.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                                        enum:
+                                            - success
+                                    data:
+                                        type: object
+                                        properties:
+                                            id_transaksi:
+                                                type: integer
+                            example:
+                                status: success
+                                data:
+                                    id_transaksi: 11
+
+                "400":
+                    description: Bad Request - Validasi input gagal atau nomor kursi tidak ditemukan di studio jadwal (ER_NO_REFERENCED_ROW_2).
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            examples:
+                                validationError:
+                                    summary: Validasi request gagal
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: Validasi request gagal
+                                            errors:
+                                                - field: id_jadwal
+                                                  message: Jadwal wajib dipilih
+                                                - field: kursi
+                                                  message: Kursi wajib dipilih
+                                foreignKeyError:
+                                    summary: Nomor kursi tidak valid di studio jadwal
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: Data referensi tidak ditemukan
+
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+
+                "404":
+                    description: Not Found - Jadwal tidak ditemukan.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Jadwal tidak ditemukan
+
+                "409":
+                    description: Conflict - Kursi pada jadwal tersebut sudah dipesan oleh transaksi lain (ER_DUP_ENTRY).
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Data sudah terdaftar
+
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+    /api/transactions/me:
+        get:
+            summary: Get logged-in member's transaction history (Admin & User)
+            description: Mengambil daftar riwayat transaksi milik akun yang sedang login berdasarkan id_member dari token JWT.
+            tags:
+                - Transactions
+            security:
+                - cookieAuth: []
+            responses:
+                "200":
+                    description: OK - Berhasil mengambil riwayat transaksi member.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                                        enum:
+                                            - success
+                                    data:
+                                        type: array
+                                        items:
+                                            type: object
+                                            properties:
+                                                no_transaksi:
+                                                    type: string
+                                                tgl_transaksi:
+                                                    type: string
+                                                    format: date-time
+                                                id_jadwal:
+                                                    type: integer
+                                                nama_studio:
+                                                    type: string
+                                                total_bayar:
+                                                    type: string
+                            example:
+                                status: success
+                                data:
+                                    - no_transaksi: TX-11
+                                      tgl_transaksi: "2026-12-31T15:00:00.000Z"
+                                      id_jadwal: 5
+                                      nama_studio: Studio 1
+                                      total_bayar: "100000.00"
+
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+    /api/transactions/{id_transaksi}:
+        get:
+            summary: Get transaction detail by ID (Admin & Owner)
+            description: Mengambil detail lengkap satu transaksi. User biasa hanya dapat melihat transaksi miliknya sendiri, sedangkan Admin dapat melihat transaksi siapa pun.
+            tags:
+                - Transactions
+            security:
+                - cookieAuth: []
+            parameters:
+                - in: path
+                  name: id_transaksi
+                  required: true
+                  schema:
+                      type: integer
+                  example: 11
+                  description: ID unik transaksi.
+            responses:
+                "200":
+                    description: OK - Berhasil mengambil detail transaksi.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                                        enum:
+                                            - success
+                                    data:
+                                        type: object
+                                        properties:
+                                            id_transaksi:
+                                                type: integer
+                                            no_transaksi:
+                                                type: string
+                                            tgl_transaksi:
+                                                type: string
+                                                format: date-time
+                                            id_jadwal:
+                                                type: integer
+                                            id_member:
+                                                type: integer
+                                            total_bayar:
+                                                type: string
+                                            member:
+                                                type: object
+                                                properties:
+                                                    nama_member:
+                                                        type: string
+                                                    telp_member:
+                                                        type: string
+                                            jadwal:
+                                                type: object
+                                                properties:
+                                                    tgl_tayang:
+                                                        type: string
+                                                        format: date-time
+                                                    jam_tayang:
+                                                        type: string
+                                                    film:
+                                                        type: object
+                                                        properties:
+                                                            kode_film:
+                                                                type: integer
+                                                            judul_film:
+                                                                type: string
+                                                    studio:
+                                                        type: object
+                                                        properties:
+                                                            id_studio:
+                                                                type: integer
+                                                            kode_studio:
+                                                                type: string
+                                                            nama_studio:
+                                                                type: string
+                                            kursi:
+                                                type: array
+                                                items:
+                                                    type: object
+                                                    properties:
+                                                        no_kursi:
+                                                            type: string
+                                                        harga_tiket:
+                                                            type: string
+                            example:
+                                status: success
+                                data:
+                                    id_transaksi: 11
+                                    no_transaksi: TX-11
+                                    tgl_transaksi: "2026-12-31T15:00:00.000Z"
+                                    id_jadwal: 5
+                                    id_member: 11
+                                    total_bayar: "100000.00"
+                                    member:
+                                        nama_member: Budi Santoso
+                                        telp_member: "081234567890"
+                                    jadwal:
+                                        tgl_tayang: "2027-01-01T17:00:00.000Z"
+                                        jam_tayang: "19:30:00"
+                                        film:
+                                            kode_film: 1
+                                            judul_film: Inception
+                                        studio:
+                                            id_studio: 1
+                                            kode_studio: STD-01
+                                            nama_studio: Studio 1
+                                    kursi:
+                                        - no_kursi: A1
+                                          harga_tiket: "50000.00"
+                                        - no_kursi: A2
+                                          harga_tiket: "50000.00"
+
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+
+                "404":
+                    description: Not Found - Transaksi tidak ditemukan atau bukan milik user yang sedang login.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Fail"
+                            example:
+                                status: fail
+                                data:
+                                    message: Transaksi tidak ditemukan
+
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
