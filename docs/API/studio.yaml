@@ -1,0 +1,329 @@
+paths:
+    /api/studios:
+        get:
+            summary: Get all studios
+            tags:
+                - Studios
+            responses:
+                "200":
+                    description: OK - Successfully retrieved all studios.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data:
+                                    - id_studio: 1
+                                      kode_studio: ST-01
+                                      nama_studio: Studio 1
+                                      id_tipe_studio: 1
+                                    - id_studio: 2
+                                      kode_studio: ST-02
+                                      nama_studio: Studio 2
+                                      id_tipe_studio: 2
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                                        example: success
+                                    data:
+                                        type: array
+                                        items:
+                                            type: object
+                                            properties:
+                                                id_studio:
+                                                    type: integer
+                                                    example: 1
+                                                kode_studio:
+                                                    type: string
+                                                    example: ST-01
+                                                nama_studio:
+                                                    type: string
+                                                    example: Studio 1
+                                                id_tipe_studio:
+                                                    type: integer
+                                                    example: 1
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        post:
+            summary: Create a new studio
+            tags:
+                - Studios
+            security:
+                - cookieAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - nama_studio
+                                - id_tipe_studio
+                            properties:
+                                nama_studio:
+                                    type: string
+                                    example: Studio 1
+                                id_tipe_studio:
+                                    type: integer
+                                    example: 1
+                        example:
+                            nama_studio: Studio 1
+                            id_tipe_studio: 1
+            responses:
+                "201":
+                    description: Created - Studio successfully created.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                                        example: success
+                                    data:
+                                        type: object
+                                        properties:
+                                            id_studio:
+                                                type: integer
+                                                example: 1
+                                            kode_studio:
+                                                type: string
+                                                example: ST-01
+                            example:
+                                status: success
+                                data:
+                                    id_studio: 1
+                                    kode_studio: ST-01
+                "400":
+                    description: Bad Request - Request validation failed or referenced studio type does not exist.
+                    content:
+                        application/json:
+                            examples:
+                                validation_error:
+                                    summary: Request validation failed
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: Validasi request gagal
+                                            errors:
+                                                - field: nama_studio
+                                                  message: Nama studio wajib diisi
+                                invalid_studio_type:
+                                    summary: Studio type does not exist
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: Data referensi tidak ditemukan
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "409":
+                    description: Conflict - Studio data already exists.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: Data sudah terdaftar
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+    /api/studios/{id_studio}:
+        get:
+            summary: Get studio by ID
+            tags:
+                - Studios
+            parameters:
+                - in: path
+                  name: id_studio
+                  required: true
+                  schema:
+                      type: integer
+                  description: Studio ID
+                  example: 1
+            responses:
+                "200":
+                    description: OK - Successfully retrieved studio details.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                                        example: success
+                                    data:
+                                        type: object
+                                        properties:
+                                            id_studio:
+                                                type: integer
+                                                example: 1
+                                            kode_studio:
+                                                type: string
+                                                example: ST-01
+                                            nama_studio:
+                                                type: string
+                                                example: Studio 1
+                                            id_tipe_studio:
+                                                type: integer
+                                                example: 1
+                            example:
+                                status: success
+                                data:
+                                    id_studio: 1
+                                    kode_studio: ST-01
+                                    nama_studio: Studio 1
+                                    id_tipe_studio: 1
+                "404":
+                    description: Not Found - Studio not found.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: Studio Not Found
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        patch:
+            summary: Update studio by ID
+            tags:
+                - Studios
+            security:
+                - cookieAuth: []
+            parameters:
+                - in: path
+                  name: id_studio
+                  required: true
+                  schema:
+                      type: integer
+                  description: Studio ID
+                  example: 1
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                nama_studio:
+                                    type: string
+                                    example: Studio Premium
+                                id_tipe_studio:
+                                    type: integer
+                                    example: 2
+                        example:
+                            nama_studio: Studio Premium
+                            id_tipe_studio: 2
+            responses:
+                "200":
+                    description: OK - Studio successfully updated.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessEmpty"
+                            example:
+                                status: success
+                                data: null
+                "400":
+                    description: Bad Request - Request validation failed or referenced studio type does not exist.
+                    content:
+                        application/json:
+                            examples:
+                                validation_error:
+                                    summary: Request validation failed
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: Validasi request gagal
+                                            errors:
+                                                - field: nama_studio
+                                                  message: Nama studio wajib diisi
+                                invalid_studio_type:
+                                    summary: Studio type does not exist
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: Data referensi tidak ditemukan
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    description: Not Found - Studio not found.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: Studio Not Found
+                "409":
+                    description: Conflict - Studio data already exists.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: Data sudah terdaftar
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        delete:
+            summary: Delete studio by ID
+            tags:
+                - Studios
+            security:
+                - cookieAuth: []
+            parameters:
+                - in: path
+                  name: id_studio
+                  required: true
+                  schema:
+                      type: integer
+                  description: Studio ID
+                  example: 1
+            responses:
+                "200":
+                    description: OK - Studio successfully deleted.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/SuccessEmpty"
+                            example:
+                                status: success
+                                data: null
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    description: Not Found - Studio not found.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: Studio Not Found
+                "409":
+                    description: Conflict - Studio cannot be deleted because it is referenced by other data.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: Data tidak dapat dihapus karena masih berelasi dengan data lain
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
