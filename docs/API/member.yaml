@@ -1,0 +1,234 @@
+paths:
+    /api/members:
+        get:
+            summary: Get all members (Admin Only)
+            tags:
+                - Members
+            description: >
+                Retrieve a list of all registered members.
+                Password hashes are excluded from the response.
+            security:
+                - cookieAuth: []
+            responses:
+                "200":
+                    description: OK - Successfully retrieved the list of members.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data:
+                                    - id_member: 3
+                                      nama_member: "John Doe"
+                                      email: "john@example.com"
+                                      telp_member: "081234567890"
+                                      role: "user"
+                                      created_at: "2026-12-30T10:00:00.000Z"
+                                      updated_at: "2026-12-30T10:00:00.000Z"
+                                    - id_member: 2
+                                      nama_member: "Jane Doe"
+                                      email: "jane@example.com"
+                                      telp_member: "081234567891"
+                                      role: "user"
+                                      created_at: "2026-12-29T10:00:00.000Z"
+                                      updated_at: "2026-12-29T10:00:00.000Z"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+    /api/members/me:
+        get:
+            summary: Get my profile
+            tags:
+                - Members
+            description: >
+                Retrieve the profile of the currently authenticated member.
+                The member ID is obtained from the authentication token.
+                Password hashes are excluded from the response.
+            security:
+                - cookieAuth: []
+            responses:
+                "200":
+                    description: OK - Successfully retrieved the authenticated member's profile.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data:
+                                    id_member: 3
+                                    nama_member: "John Doe"
+                                    email: "john@example.com"
+                                    telp_member: "081234567890"
+                                    role: "user"
+                                    created_at: "2026-12-30T10:00:00.000Z"
+                                    updated_at: "2026-12-30T10:00:00.000Z"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    description: Not Found - Member does not exist.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Member tidak ditemukan"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        put:
+            summary: Update my profile
+            tags:
+                - Members
+            description: >
+                Update the profile of the currently authenticated member.
+                The member ID is obtained from the authentication token.
+                All profile fields are required.
+            security:
+                - cookieAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - nama_member
+                                - email
+                                - telp_member
+                            properties:
+                                nama_member:
+                                    type: string
+                                    maxLength: 50
+                                    example: "John Doe Updated"
+                                    description: Member's full name. Cannot be empty.
+                                email:
+                                    type: string
+                                    format: email
+                                    maxLength: 100
+                                    example: "john.updated@example.com"
+                                    description: >
+                                        Member's email address. Must have a valid email format
+                                        and be unique.
+                                telp_member:
+                                    type: string
+                                    maxLength: 20
+                                    example: "081234567899"
+                                    description: >
+                                        Member's phone number. Cannot be empty and must be unique.
+            responses:
+                "200":
+                    description: OK - Member profile successfully updated.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data: null
+                "400":
+                    description: Bad Request - Request validation failed.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Validasi request gagal"
+                                    errors:
+                                        - field: "nama_member"
+                                          message: "Nama member tidak valid"
+                                        - field: "email"
+                                          message: "Email tidak valid"
+                                        - field: "telp_member"
+                                          message: "Nomor telepon tidak valid"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    description: Not Found - Member does not exist.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Member tidak ditemukan"
+                "409":
+                    description: Conflict - Email or phone number is already registered.
+                    content:
+                        application/json:
+                            examples:
+                                emailAlreadyExists:
+                                    summary: Email already registered
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: "Email sudah terdaftar"
+                                phoneAlreadyExists:
+                                    summary: Phone number already registered
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: "Nomor telepon sudah terdaftar"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+    /api/members/{id_member}:
+        parameters:
+            - in: path
+              name: id_member
+              required: true
+              schema:
+                  type: integer
+                  minimum: 1
+              example: 3
+              description: Unique identifier of the member.
+
+        get:
+            summary: Get member by ID (Admin Only)
+            tags:
+                - Members
+            description: >
+                Retrieve a member's profile using the specified member ID.
+                Only administrators can access this endpoint.
+                Password hashes are excluded from the response.
+            security:
+                - cookieAuth: []
+            responses:
+                "200":
+                    description: OK - Successfully retrieved the member.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data:
+                                    id_member: 3
+                                    nama_member: "John Doe"
+                                    email: "john@example.com"
+                                    telp_member: "081234567890"
+                                    role: "user"
+                                    created_at: "2026-12-30T10:00:00.000Z"
+                                    updated_at: "2026-12-30T10:00:00.000Z"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    description: Not Found - Member with the specified ID does not exist.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Member tidak ditemukan"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
