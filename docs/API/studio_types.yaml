@@ -1,0 +1,243 @@
+/api/studio-types:
+    get:
+        summary: Get all studio types
+        tags:
+            - Studio Types
+        responses:
+            "200":
+                description: OK - Successfully retrieved all studio types.
+                content:
+                    application/json:
+                        example:
+                            status: success
+                            data:
+                                studioTypes:
+                                    - id_tipe_studio: 1
+                                      tipe_studio: Regular
+                                      harga_tiket: "50000.00"
+                                    - id_tipe_studio: 2
+                                      tipe_studio: VIP
+                                      harga_tiket: "100000.00"
+
+            "429":
+                $ref: "#/components/responses/TooManyRequests"
+
+            "500":
+                $ref: "#/components/responses/InternalError"
+
+    post:
+        summary: Create a new studio type
+        tags:
+            - Studio Types
+        security:
+            - cookieAuth: []
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        required:
+                            - tipe_studio
+                            - harga_tiket
+                        properties:
+                            tipe_studio:
+                                type: string
+                                example: Regular
+                            harga_tiket:
+                                type: number
+                                exclusiveMinimum: 0
+                                example: 50000
+                    example:
+                        tipe_studio: Regular
+                        harga_tiket: 50000
+
+        responses:
+            "201":
+                description: Created - Studio type successfully created.
+                content:
+                    application/json:
+                        example:
+                            status: success
+                            data: null
+
+            "400":
+                description: Bad Request - Request validation failed.
+                content:
+                    application/json:
+                        example:
+                            status: fail
+                            data:
+                                message: Validasi request gagal
+                                errors:
+                                    - field: tipe_studio
+                                      message: Tipe studio wajib diisi
+                                    - field: harga_tiket
+                                      message: Harga tiket tidak valid
+
+            "401":
+                $ref: "#/components/responses/Unauthorized"
+
+            "403":
+                $ref: "#/components/responses/Forbidden"
+
+            "409":
+                description: Conflict - Studio type already exists.
+                content:
+                    application/json:
+                        example:
+                            status: fail
+                            data:
+                                message: Data sudah terdaftar
+
+            "429":
+                $ref: "#/components/responses/TooManyRequests"
+
+            "500":
+                $ref: "#/components/responses/InternalError"
+
+/api/studio-types/{id_tipe_studio}:
+    patch:
+        summary: Update an existing studio type
+        tags:
+            - Studio Types
+        security:
+            - cookieAuth: []
+        parameters:
+            - name: id_tipe_studio
+              in: path
+              required: true
+              description: ID of the studio type to update.
+              schema:
+                  type: integer
+                  example: 1
+
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        properties:
+                            tipe_studio:
+                                type: string
+                                example: Regular
+                            harga_tiket:
+                                type: number
+                                exclusiveMinimum: 0
+                                example: 60000
+                    examples:
+                        updateStudioType:
+                            summary: Update studio type name and ticket price
+                            value:
+                                tipe_studio: Regular
+                                harga_tiket: 60000
+                        updateTicketPrice:
+                            summary: Update ticket price only
+                            value:
+                                harga_tiket: 60000
+
+        responses:
+            "200":
+                description: OK - Studio type successfully updated.
+                content:
+                    application/json:
+                        example:
+                            status: success
+                            data: null
+
+            "400":
+                description: Bad Request - Request validation failed.
+                content:
+                    application/json:
+                        example:
+                            status: fail
+                            data:
+                                message: Validasi request gagal
+                                errors:
+                                    - field: harga_tiket
+                                      message: Harga tiket tidak valid
+
+            "401":
+                $ref: "#/components/responses/Unauthorized"
+
+            "403":
+                $ref: "#/components/responses/Forbidden"
+
+            "404":
+                description: Not Found - Studio type does not exist.
+                content:
+                    application/json:
+                        example:
+                            status: fail
+                            data:
+                                message: Studio Type Not Found
+
+            "409":
+                description: Conflict - Studio type name already exists.
+                content:
+                    application/json:
+                        example:
+                            status: fail
+                            data:
+                                message: Data sudah terdaftar
+
+            "429":
+                $ref: "#/components/responses/TooManyRequests"
+
+            "500":
+                $ref: "#/components/responses/InternalError"
+
+    delete:
+        summary: Delete an existing studio type
+        tags:
+            - Studio Types
+        security:
+            - cookieAuth: []
+        parameters:
+            - name: id_tipe_studio
+              in: path
+              required: true
+              description: ID of the studio type to delete.
+              schema:
+                  type: integer
+                  example: 1
+
+        responses:
+            "200":
+                description: OK - Studio type successfully deleted.
+                content:
+                    application/json:
+                        example:
+                            status: success
+                            data: null
+
+            "401":
+                $ref: "#/components/responses/Unauthorized"
+
+            "403":
+                $ref: "#/components/responses/Forbidden"
+
+            "404":
+                description: Not Found - Studio type does not exist.
+                content:
+                    application/json:
+                        example:
+                            status: fail
+                            data:
+                                message: Studio Type Not Found
+
+            "409":
+                description: Conflict - Studio type cannot be deleted because it is referenced by existing studio records.
+                content:
+                    application/json:
+                        example:
+                            status: fail
+                            data:
+                                message: Data tidak dapat dihapus karena masih berelasi dengan data lain
+
+            "429":
+                $ref: "#/components/responses/TooManyRequests"
+
+            "500":
+                $ref: "#/components/responses/InternalError"
