@@ -1,13 +1,5 @@
 import db from "../config/db.js"
 
-// HTTP Method | Endpoint          | Controller     | Service        | Repository
-// ------------|-------------------|----------------|----------------|-----------
-// POST        | /genres           | createGenre    | createGenre    | create
-// GET         | /genres            | getAllGenres   | getAllGenres   | findAll
-// PATCH       | /genres/:id_genre  | updateGenre    | updateGenre    | update
-// DELETE      | /genres/:id_genre  | deleteGenre    | deleteGenre    | remove
-
-
 export const create = async (genre) => {
     await db.query(
         `INSERT INTO genres(genre)
