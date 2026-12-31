@@ -1,0 +1,180 @@
+paths:
+    /api/auth/register:
+        post:
+            summary: Register a new member
+            tags:
+                - Authentication
+            description: >
+                Register a new member account. The password is hashed before being
+                stored in the database. Upon successful registration, the server
+                sets an authentication cookie.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - nama_member
+                                - email
+                                - telp_member
+                                - password
+                                - confirm_password
+                            properties:
+                                nama_member:
+                                    type: string
+                                    maxLength: 50
+                                    example: "John Doe"
+                                    description: Member's full name.
+                                email:
+                                    type: string
+                                    format: email
+                                    maxLength: 100
+                                    example: "john@example.com"
+                                    description: Member's email address. Must be unique.
+                                telp_member:
+                                    type: string
+                                    maxLength: 20
+                                    example: "081234567890"
+                                    description: Member's phone number. Must be unique.
+                                password:
+                                    type: string
+                                    format: password
+                                    minLength: 8
+                                    maxLength: 72
+                                    example: "password123"
+                                    description: >
+                                        Account password. Must contain at least 8 characters
+                                        and must not exceed 72 UTF-8 bytes.
+                                confirm_password:
+                                    type: string
+                                    format: password
+                                    example: "password123"
+                                    description: Must match the password field.
+
+            responses:
+                "201":
+                    description: Created - Member successfully registered. Authentication cookie is set.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data: null
+
+                "400":
+                    description: Bad Request - Request validation failed.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Validasi request gagal"
+                                    errors:
+                                        - field: "nama_member"
+                                          message: "Nama member tidak valid"
+                                        - field: "email"
+                                          message: "Email tidak valid"
+
+                "409":
+                    description: Conflict - Email or phone number is already registered.
+                    content:
+                        application/json:
+                            examples:
+                                emailAlreadyExists:
+                                    summary: Email already registered
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: "Email sudah terdaftar"
+                                phoneAlreadyExists:
+                                    summary: Phone number already registered
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: "Nomor telepon sudah terdaftar"
+
+                "429":
+                    description: Too Many Requests - Authentication request limit exceeded.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Terlalu banyak percobaan login. Coba beberapa saat lagi"
+
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+    /api/auth/login:
+        post:
+            summary: Login member
+            tags:
+                - Authentication
+            description: >
+                Authenticate a member using email and password.
+                Upon successful authentication, the server sets an authentication cookie.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - email
+                                - password
+                            properties:
+                                email:
+                                    type: string
+                                    format: email
+                                    maxLength: 100
+                                    example: "john@example.com"
+                                    description: Registered member email address.
+                                password:
+                                    type: string
+                                    format: password
+                                    example: "password123"
+                                    description: Member account password.
+
+            responses:
+                "200":
+                    description: OK - Login successful. Authentication cookie is set.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data: null
+
+                "400":
+                    description: Bad Request - Request validation failed.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Validasi request gagal"
+                                    errors:
+                                        - field: "email"
+                                          message: "Email tidak valid"
+                                        - field: "password"
+                                          message: "Password wajib diisi"
+
+                "401":
+                    description: Unauthorized - Email or password is incorrect.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Email atau password salah"
+
+                "429":
+                    description: Too Many Requests - Authentication request limit exceeded.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Terlalu banyak percobaan login. Coba beberapa saat lagi"
+
+                "500":
+                    $ref: "#/components/responses/InternalError"
