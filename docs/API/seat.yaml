@@ -1,0 +1,171 @@
+/api/studios/{id_studio}/seats:
+    get:
+        summary: Get seats by studio ID
+        tags:
+            - Seats
+        parameters:
+            - name: id_studio
+              in: path
+              required: true
+              description: ID of the studio.
+              schema:
+                  type: integer
+                  example: 1
+
+        responses:
+            "200":
+                description: OK - Successfully retrieved seats belonging to the specified studio.
+                content:
+                    application/json:
+                        example:
+                            status: success
+                            data:
+                                - id_seat: 1
+                                  id_studio: 1
+                                  no_kursi: A1
+                                  baris_label: A
+                                  baris_grid: 1
+                                  kolom_grid: 1
+                                  kategori_kursi: REGULAR
+                                  is_active: true
+                                - id_seat: 2
+                                  id_studio: 1
+                                  no_kursi: A2
+                                  baris_label: A
+                                  baris_grid: 1
+                                  kolom_grid: 2
+                                  kategori_kursi: REGULAR
+                                  is_active: true
+
+            "429":
+                $ref: "#/components/responses/TooManyRequests"
+
+            "500":
+                $ref: "#/components/responses/InternalError"
+
+    put:
+        summary: Set seats for a studio
+        description: Creates, updates, and removes seats to synchronize the studio seating layout with the submitted seats array. Seats with transaction history cannot be removed.
+        tags:
+            - Seats
+        security:
+            - cookieAuth: []
+        parameters:
+            - name: id_studio
+              in: path
+              required: true
+              description: ID of the studio whose seats will be configured.
+              schema:
+                  type: integer
+                  example: 1
+
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema:
+                        type: object
+                        required:
+                            - seats
+                        properties:
+                            seats:
+                                type: array
+                                items:
+                                    type: object
+                                    required:
+                                        - no_kursi
+                                        - baris_label
+                                        - baris_grid
+                                        - kolom_grid
+                                    properties:
+                                        no_kursi:
+                                            type: string
+                                            example: A1
+                                        baris_label:
+                                            type: string
+                                            example: A
+                                        baris_grid:
+                                            type: integer
+                                            example: 1
+                                        kolom_grid:
+                                            type: integer
+                                            example: 1
+                                        kategori_kursi:
+                                            type: string
+                                            default: REGULAR
+                                            example: REGULAR
+                                        is_active:
+                                            type: boolean
+                                            default: true
+                                            example: true
+                    example:
+                        seats:
+                            - no_kursi: A1
+                              baris_label: A
+                              baris_grid: 1
+                              kolom_grid: 1
+                              kategori_kursi: REGULAR
+                              is_active: true
+                            - no_kursi: A2
+                              baris_label: A
+                              baris_grid: 1
+                              kolom_grid: 2
+                              kategori_kursi: REGULAR
+                              is_active: true
+                            - no_kursi: B1
+                              baris_label: B
+                              baris_grid: 2
+                              kolom_grid: 1
+                              kategori_kursi: PREMIUM
+                              is_active: true
+
+        responses:
+            "201":
+                description: Created - Studio seats successfully configured.
+                content:
+                    application/json:
+                        example:
+                            status: success
+                            data: null
+
+            "400":
+                description: Bad Request - Request validation failed or referenced studio does not exist.
+                content:
+                    application/json:
+                        examples:
+                            validationError:
+                                summary: Invalid seats data
+                                value:
+                                    status: fail
+                                    data:
+                                        message: Validasi request gagal
+                                        errors:
+                                            - field: seats
+                                              message: Data seats wajib berupa array
+                            referenceNotFound:
+                                summary: Studio reference not found
+                                value:
+                                    status: fail
+                                    data:
+                                        message: Data referensi tidak ditemukan
+
+            "401":
+                $ref: "#/components/responses/Unauthorized"
+
+            "403":
+                $ref: "#/components/responses/Forbidden"
+
+            "409":
+                description: Conflict - Seats cannot be removed because they have existing transaction history.
+                content:
+                    application/json:
+                        example:
+                            status: fail
+                            data:
+                                message: Kursi A1, A2 tidak dapat dihapus karena sudah memiliki riwayat transaksi tiket.
+
+            "429":
+                $ref: "#/components/responses/TooManyRequests"
+
+            "500":
+                $ref: "#/components/responses/InternalError"
