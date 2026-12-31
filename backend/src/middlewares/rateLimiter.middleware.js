@@ -5,7 +5,7 @@ import AppError from "../utils/appError.utils.js";
 
 export const authLimit = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 5,
+    max: process.env.NODE_ENV === "production" ? 5 : 1000,
     skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,
@@ -20,7 +20,7 @@ export const apiLimit = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
     handler: (req, res, next) => {
-        next(new AppError("Terlalu banyak permintaan. Coba beberapa saat lagi,", 429))
+        next(new AppError("Terlalu banyak permintaan. Coba beberapa saat lagi", 429))
     }
 })
 
