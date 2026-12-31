@@ -1,0 +1,280 @@
+paths:
+    /api/films:
+        get:
+            summary: Get all films
+            tags:
+                - Films
+            description: Retrieve a paginated list of films.
+            parameters:
+                - in: query
+                  name: page
+                  schema:
+                      type: integer
+                      minimum: 1
+                      default: 1
+                  description: Page number. Defaults to 1 if invalid or not provided.
+            responses:
+                "200":
+                    description: OK - Successfully retrieved the list of films.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data:
+                                    films:
+                                        - kode_film: 1
+                                          judul_film: "Interstellar"
+                                          klasifikasi: 13
+                                          durasi_menit: 169
+                                          sinopsis: "A team of explorers travels beyond this galaxy."
+                                          poster_url: "https://example.com/poster.jpg"
+                                          trailer_url: "https://example.com/trailer.mp4"
+                                    meta:
+                                        page: 1
+                                        limit: 15
+                                        total: 1
+                                        totalPages: 1
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        post:
+            summary: Create a film
+            tags:
+                - Films
+            description: >
+                Create a new film and automatically insert its associated genres
+                into the film_genres table. All genre IDs must already exist
+                in the genres table.
+            security:
+                - cookieAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - judul_film
+                                - klasifikasi
+                                - durasi_menit
+                                - sinopsis
+                                - poster_url
+                                - trailer_url
+                                - genreIds
+                            properties:
+                                judul_film:
+                                    type: string
+                                    example: "Interstellar"
+                                klasifikasi:
+                                    type: integer
+                                    example: 13
+                                durasi_menit:
+                                    type: integer
+                                    minimum: 1
+                                    example: 169
+                                sinopsis:
+                                    type: string
+                                    example: "A team of explorers travels beyond this galaxy."
+                                poster_url:
+                                    type: string
+                                    example: "https://example.com/poster.jpg"
+                                trailer_url:
+                                    type: string
+                                    example: "https://example.com/trailer.mp4"
+                                genreIds:
+                                    type: array
+                                    minItems: 1
+                                    items:
+                                        type: integer
+                                    example: [1, 2]
+                                    description: >
+                                        Array of existing genre IDs from the genres table.
+            responses:
+                "201":
+                    description: Created - Film successfully created along with its genre associations.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data: null
+                "400":
+                    description: Bad Request - Request validation failed or a referenced genre ID does not exist.
+                    content:
+                        application/json:
+                            examples:
+                                validationError:
+                                    summary: Request validation failed
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: "Validasi request gagal"
+                                            errors:
+                                                - field: "judul_film"
+                                                  message: "Judul film wajib diisi"
+                                genreNotFound:
+                                    summary: Referenced genre does not exist
+                                    value:
+                                        status: fail
+                                        data:
+                                            message: "Data referensi tidak ditemukan"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+    /api/films/{kode_film}:
+        parameters:
+            - in: path
+              name: kode_film
+              required: true
+              schema:
+                  type: integer
+              description: Unique film code.
+
+        get:
+            summary: Get film by code
+            tags:
+                - Films
+            responses:
+                "200":
+                    description: OK - Successfully retrieved the film.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data:
+                                    film:
+                                        kode_film: 1
+                                        judul_film: "Interstellar"
+                                        klasifikasi: 13
+                                        durasi_menit: 169
+                                        sinopsis: "A team of explorers travels beyond this galaxy."
+                                        poster_url: "https://example.com/poster.jpg"
+                                        trailer_url: "https://example.com/trailer.mp4"
+                "404":
+                    description: Not Found - Film does not exist.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Film Not Found"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        patch:
+            summary: Update a film
+            tags:
+                - Films
+            description: Partially update an existing film. Only provided fields are updated.
+            security:
+                - cookieAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                judul_film:
+                                    type: string
+                                    example: "Interstellar Updated"
+                                klasifikasi:
+                                    type: integer
+                                    example: 17
+                                durasi_menit:
+                                    type: integer
+                                    minimum: 1
+                                    example: 170
+                                sinopsis:
+                                    type: string
+                                    example: "Updated film synopsis."
+                                poster_url:
+                                    type: string
+                                    example: "https://example.com/new-poster.jpg"
+                                trailer_url:
+                                    type: string
+                                    example: "https://example.com/new-trailer.mp4"
+            responses:
+                "200":
+                    description: OK - Film successfully updated.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data: null
+                "400":
+                    description: Bad Request - Request validation failed.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Validasi request gagal"
+                                    errors:
+                                        - field: "durasi_menit"
+                                          message: "Durasi film tidak valid"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    description: Not Found - Film does not exist.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Film Not Found"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
+
+        delete:
+            summary: Delete a film
+            tags:
+                - Films
+            description: Delete an existing film. Associated film_genres records are automatically deleted through ON DELETE CASCADE.
+            security:
+                - cookieAuth: []
+            responses:
+                "200":
+                    description: OK - Film successfully deleted.
+                    content:
+                        application/json:
+                            example:
+                                status: success
+                                data: null
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    description: Not Found - Film does not exist.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Film Not Found"
+                "409":
+                    description: Conflict - Film cannot be deleted because it is referenced by existing schedules.
+                    content:
+                        application/json:
+                            example:
+                                status: fail
+                                data:
+                                    message: "Data tidak dapat dihapus karena masih berelasi dengan data lain"
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+                "500":
+                    $ref: "#/components/responses/InternalError"
