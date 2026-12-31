@@ -1,0 +1,109 @@
+openapi: 3.0.3
+
+info:
+    title: Cinema Ticket Booking System API
+    version: 1.0.0
+    description: REST API documentation for Cinema Ticket Booking System.
+
+components:
+    securitySchemes:
+        cookieAuth:
+            type: apiKey
+            in: cookie
+            name: accessToken
+    schemas:
+        Fail:
+            type: object
+            required:
+                - status
+                - data
+            properties:
+                status:
+                    type: string
+                    enum:
+                        - fail
+                data:
+                    type: object
+                    required:
+                        - message
+                    properties:
+                        message:
+                            type: string
+                        errors:
+                            type: array
+                            items:
+                                type: object
+                                required:
+                                    - field
+                                    - message
+                                properties:
+                                    field:
+                                        type: string
+                                    message:
+                                        type: string
+        Error:
+            type: object
+            required:
+                - status
+                - message
+            properties:
+                status:
+                    type: string
+                    enum:
+                        - error
+                message:
+                    type: string
+        SuccessEmpty:
+            type: object
+            required:
+                - status
+                - data
+            properties:
+                status:
+                    type: string
+                    enum:
+                        - success
+                data:
+                    type: object
+                    nullable: true
+
+    responses:
+        TooManyRequests:
+            description: Too Many Requests - Batas 50 request per menit terlampaui.
+            content:
+                application/json:
+                    example:
+                        status: fail
+                        data:
+                            message: Terlalu banyak permintaan. Coba beberapa saat lagi,
+                    schema:
+                        $ref: "#/components/schemas/Fail"
+        InternalError:
+            description: Internal Server Error.
+            content:
+                application/json:
+                    example:
+                        status: error
+                        message: Internal Server Error
+                    schema:
+                        $ref: "#/components/schemas/Error"
+        Unauthorized:
+            description: Unauthorized - Token tidak ada, tidak valid, atau kedaluwarsa.
+            content:
+                application/json:
+                    example:
+                        status: fail
+                        data:
+                            message: Silahkan login terlebih dahulu
+                    schema:
+                        $ref: "#/components/schemas/Fail"
+        Forbidden:
+            description: Forbidden - Role tidak diizinkan.
+            content:
+                application/json:
+                    example:
+                        status: fail
+                        data:
+                            message: Anda tidak memiliki akses
+                    schema:
+                        $ref: "#/components/schemas/Fail"
