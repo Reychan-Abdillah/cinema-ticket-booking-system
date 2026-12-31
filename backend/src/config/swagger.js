@@ -7,9 +7,9 @@ const options = {
     definition: {
         openapi: '3.0.0',
         info: {
-            title: 'API Documentation',
-            version: '1.0.0',
-            description: 'Dokumentasi REST API Aplikasi',
+            title: "Cinema Ticket Booking System API",
+            version: "1.0.0",
+            description: "REST API documentation for Cinema Ticket Booking System.",
         },
         servers: [
             {
@@ -19,7 +19,7 @@ const options = {
         ],
     },
 
-    apis: ["../docs/*.yaml"],
+    apis: ["../docs/API/*.yaml"],
 };
 
 const swaggerSpec = swaggerJsdoc(options);
